@@ -1,0 +1,5 @@
+/* Home page (about template "jolla"): photo, name and buttons stay centered,
+   the body text is left-aligned so paragraphs start on the same line. */
+.quarto-about-jolla main.content {
+  text-align: left;
+}

@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-06">
+<meta name="description" content="Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch, and the unscaled pixels behind the biggest differences.">
+
+<title>Food image classification: CNN from scratch vs VGG16 – Jovana Ilin</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-351285e4f36a746a233153dc098ffc69.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-17f392c82082e2a55e165ddc303e9f1f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-351285e4f36a746a233153dc098ffc69.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+<meta property="og:title" content="Food image classification: CNN from scratch vs VGG16 – Jovana Ilin">
+<meta property="og:description" content="Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch, and the unscaled pixels behind the biggest differences.">
+<meta property="og:image" content="https://jovanailin.github.io/posts/research/02-cnn-image-classification/thumbnail.png">
+<meta property="og:site_name" content="Jovana Ilin">
+<meta property="og:image:height" content="318">
+<meta property="og:image:width" content="588">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Jovana Ilin</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../learn.html"> 
+<span class="menu-text">First steps</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../industry.html"> 
+<span class="menu-text">Industry</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-task" id="toc-the-task" class="nav-link active" data-scroll-target="#the-task">The task</a></li>
+  <li><a href="#how-a-cnn-reads-an-image" id="toc-how-a-cnn-reads-an-image" class="nav-link" data-scroll-target="#how-a-cnn-reads-an-image">How a CNN reads an image</a>
+  <ul class="collapse">
+  <li><a href="#one-neuron" id="toc-one-neuron" class="nav-link" data-scroll-target="#one-neuron">One neuron</a></li>
+  <li><a href="#convolution" id="toc-convolution" class="nav-link" data-scroll-target="#convolution">Convolution</a></li>
+  <li><a href="#pooling" id="toc-pooling" class="nav-link" data-scroll-target="#pooling">Pooling</a></li>
+  <li><a href="#from-feature-maps-to-a-prediction" id="toc-from-feature-maps-to-a-prediction" class="nav-link" data-scroll-target="#from-feature-maps-to-a-prediction">From feature maps to a prediction</a></li>
+  <li><a href="#learning-the-loss-and-the-optimiser" id="toc-learning-the-loss-and-the-optimiser" class="nav-link" data-scroll-target="#learning-the-loss-and-the-optimiser">Learning: the loss and the optimiser</a></li>
+  <li><a href="#two-ways-to-fight-memorisation" id="toc-two-ways-to-fight-memorisation" class="nav-link" data-scroll-target="#two-ways-to-fight-memorisation">Two ways to fight memorisation</a></li>
+  </ul></li>
+  <li><a href="#the-three-models" id="toc-the-three-models" class="nav-link" data-scroll-target="#the-three-models">The three models</a></li>
+  <li><a href="#what-the-thesis-found" id="toc-what-the-thesis-found" class="nav-link" data-scroll-target="#what-the-thesis-found">What the thesis found</a></li>
+  <li><a href="#running-it-again" id="toc-running-it-again" class="nav-link" data-scroll-target="#running-it-again">Running it again</a></li>
+  <li><a href="#the-27-that-should-have-been-44" id="toc-the-27-that-should-have-been-44" class="nav-link" data-scroll-target="#the-27-that-should-have-been-44">The 27% that should have been 44%</a></li>
+  <li><a href="#one-run-is-one-sample" id="toc-one-run-is-one-sample" class="nav-link" data-scroll-target="#one-run-is-one-sample">One run is one sample</a></li>
+  <li><a href="#augmentation" id="toc-augmentation" class="nav-link" data-scroll-target="#augmentation">Augmentation</a></li>
+  <li><a href="#what-i-would-tell-a-student-starting-a-project-like-this" id="toc-what-i-would-tell-a-student-starting-a-project-like-this" class="nav-link" data-scroll-target="#what-i-would-tell-a-student-starting-a-project-like-this">What I would tell a student starting a project like this</a></li>
+  <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Food image classification: CNN from scratch vs VGG16</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">research</div>
+    <div class="quarto-category">deep learning</div>
+    <div class="quarto-category">computer vision</div>
+    <div class="quarto-category">PyTorch</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch, and the unscaled pixels behind the biggest differences.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 6, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>My bachelor thesis in applied mathematics was about convolutional neural networks (CNNs) for image classification. I trained three kinds of network on photos of food and compared them: a small CNN, a deeper one, and VGG16, a large network that had already been trained on millions of other images. The thesis was written in Serbian and the experiments ran in TensorFlow.</p>
+<p>For this post I went back to it. I implemented the models in PyTorch as a small tested package, reran every experiment on my laptop, and put my new numbers next to the ones in the thesis. The code is in <a href="https://github.com/jovanailin/food-image-classification-cnn">this repository</a>.</p>
+<section id="the-task" class="level2">
+<h2 class="anchored" data-anchor-id="the-task">The task</h2>
+<p>The images come from a public Kaggle dataset of food photos, one folder per dish. The thesis used two tasks:</p>
+<ul>
+<li><strong>Binary:</strong> sushi or cheesecake? 1,000 photos of each, resized to 224 × 224 pixels.</li>
+<li><strong>Multiclass:</strong> ten dishes (hot dog, sandwich, donut, fries, ice cream, cheesecake, sushi, burger, pizza, samosa), 9,898 photos resized to 128 × 128.</li>
+</ul>
+<p>Each class is split 80/20: the network learns from 80% of the photos and is scored on the other 20%, which it never sees during training.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="samples_multiclass.png" class="img-fluid figure-img" alt="A grid of ten food photos: hot dog, sandwich, donut, fries, ice cream, cheesecake, sushi, burger, pizza and samosa."></p>
+<figcaption>One validation photo of every class in the multiclass task. Photos: Kaggle Food Image Classification Dataset, CC0.</figcaption>
+</figure>
+</div>
+<p>The photos are messy in a realistic way. Some are close-ups, some show a whole table, some have text on them. The ten classes are also not equally common: there are 1,548 hot dogs and 244 samosas. That matters for reading the results. A model that always answers “hot dog” is right about 16% of the time, so the bar for “better than nothing” is not 10%.</p>
+</section>
+<section id="how-a-cnn-reads-an-image" class="level2">
+<h2 class="anchored" data-anchor-id="how-a-cnn-reads-an-image">How a CNN reads an image</h2>
+<p>To a computer, a colour image is three grids of numbers, one each for red, green and blue. A 128 × 128 photo is <span class="math inline">\(3 \times 128 \times 128 = 49{,}152\)</span> numbers between 0 and 1. A CNN turns these numbers into one probability per class, in a few kinds of steps.</p>
+<section id="one-neuron" class="level3">
+<h3 class="anchored" data-anchor-id="one-neuron">One neuron</h3>
+<p>The basic unit is the same as in any neural network. A neuron takes inputs <span class="math inline">\(x_1, \dots, x_n\)</span>, multiplies each by a weight, adds a bias and passes the sum through an <strong>activation function</strong> <span class="math inline">\(f\)</span>:</p>
+<p><span class="math display">\[
+z = \sum_{i=1}^{n} w_i x_i + b, \qquad y = f(z)
+\]</span></p>
+<p>The activation used everywhere inside my networks is the ReLU, <span class="math inline">\(f(z) = \max(0, z)\)</span>. Without a non-linear <span class="math inline">\(f\)</span>, any stack of layers would collapse into one linear model.</p>
+<p>In a <strong>dense</strong> (fully connected) layer every neuron is connected to every input. For images that is wasteful. A dense layer of 128 neurons on a 128 × 128 photo needs more than six million weights, and it treats a pixel in the top left corner as unrelated to its neighbour.</p>
+</section>
+<section id="convolution" class="level3">
+<h3 class="anchored" data-anchor-id="convolution">Convolution</h3>
+<p>A convolutional layer uses small <strong>filters</strong> instead, here of size 3 × 3. A filter slides over the image. At every position it multiplies the pixels under it by its weights and adds them up. For an input <span class="math inline">\(x\)</span> with <span class="math inline">\(C\)</span> channels and a filter <span class="math inline">\(w\)</span> of size <span class="math inline">\(C \times k \times k\)</span>, the output at row <span class="math inline">\(i\)</span> and column <span class="math inline">\(j\)</span> is</p>
+<p><span class="math display">\[
+\text{out}[i, j] = b + \sum_{c=1}^{C} \sum_{u=0}^{k-1} \sum_{v=0}^{k-1} x[c,\, i+u,\, j+v] \; w[c, u, v]
+\]</span></p>
+<p>Strictly, this is a cross-correlation. The convolution of mathematics flips the filter first, <span class="math inline">\((f * g)[n] = \sum_m f[m]\, g[n - m]\)</span>. Deep learning skips the flip and keeps the name, and since the weights are learned it makes no difference.</p>
+<p>Two things make this work for images:</p>
+<ul>
+<li><strong>Locality.</strong> Each output only looks at a small patch, so the filter can learn local patterns: an edge, a corner, a grain of rice.</li>
+<li><strong>Weight sharing.</strong> The same filter is used at every position, so a pattern is recognised wherever it appears, and the number of weights does not depend on the image size. A layer of 32 filters of size <span class="math inline">\(3 \times 3 \times 3\)</span> has <span class="math inline">\(32 \times (27 + 1) = 896\)</span> parameters, for any photo.</li>
+</ul>
+<p>Each filter produces one output grid, called a <strong>feature map</strong>. In a trained network the filters are learned, which makes them hard to read. A hand-made filter shows the idea. The Sobel filter below responds where brightness changes from left to right, so its feature map lights up on the left and right edges of every donut:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="convolution.png" class="img-fluid figure-img" alt="Three panels: a grayscale photo of donuts, the Sobel feature map with the donut edges highlighted, and the pooled map at half the resolution."></p>
+<figcaption>Left: a donut photo in grayscale. Middle: the output of a 3 × 3 Sobel filter, blue where brightness rises from left to right and orange where it falls. Right: the absolute values after 2 × 2 max pooling, half the size.</figcaption>
+</figure>
+</div>
+<p>Without padding a <span class="math inline">\(k \times k\)</span> filter cannot be centred on the border pixels, so the output is a little smaller than the input. With padding <span class="math inline">\(p\)</span> and stride <span class="math inline">\(s\)</span> (the step between positions), an input of size <span class="math inline">\(n\)</span> gives</p>
+<p><span class="math display">\[
+n_{\text{out}} = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1
+\]</span></p>
+</section>
+<section id="pooling" class="level3">
+<h3 class="anchored" data-anchor-id="pooling">Pooling</h3>
+<p>A <strong>max pooling</strong> layer keeps the largest value in every 2 × 2 block of a feature map:</p>
+<p><span class="math display">\[
+\text{out}[c, i, j] = \max_{u, v \in \{0, 1\}} x[c,\, 2i + u,\, 2j + v]
+\]</span></p>
+<p>It halves the height and the width, has no weights, and keeps the information that a pattern was found in a block while forgetting exactly where. After a few rounds of convolution and pooling, the network has many small feature maps that describe larger and larger parts of the image.</p>
+</section>
+<section id="from-feature-maps-to-a-prediction" class="level3">
+<h3 class="anchored" data-anchor-id="from-feature-maps-to-a-prediction">From feature maps to a prediction</h3>
+<p>The last feature maps are flattened into one long vector and passed to dense layers. The output layer turns the final scores <span class="math inline">\(z\)</span> into probabilities. For the binary task there is one output and a sigmoid, the probability of cheesecake:</p>
+<p><span class="math display">\[
+p = \sigma(z) = \frac{1}{1 + e^{-z}}
+\]</span></p>
+<p>For ten classes there are ten outputs and a softmax, which makes them positive and sum to 1:</p>
+<p><span class="math display">\[
+p_k = \frac{e^{z_k}}{\sum_{j=1}^{10} e^{z_j}}
+\]</span></p>
+</section>
+<section id="learning-the-loss-and-the-optimiser" class="level3">
+<h3 class="anchored" data-anchor-id="learning-the-loss-and-the-optimiser">Learning: the loss and the optimiser</h3>
+<p>Training adjusts all weights to make a <strong>loss function</strong> small. For classification it is the cross-entropy. With <span class="math inline">\(N\)</span> images, true labels <span class="math inline">\(y_i\)</span> and predicted probabilities <span class="math inline">\(p_i\)</span>, the binary version is</p>
+<p><span class="math display">\[
+L = -\frac{1}{N} \sum_{i=1}^{N} \Big[ y_i \log p_i + (1 - y_i) \log (1 - p_i) \Big]
+\]</span></p>
+<p>and for ten classes, where <span class="math inline">\(p_{i, y_i}\)</span> is the probability the network gives to the correct class of image <span class="math inline">\(i\)</span>,</p>
+<p><span class="math display">\[
+L = -\frac{1}{N} \sum_{i=1}^{N} \log p_{i, y_i}
+\]</span></p>
+<p>The loss is small when the network is confident and right, and very large when it is confident and wrong.</p>
+<p>Backpropagation computes the gradient <span class="math inline">\(g_t\)</span> of the loss with respect to every weight, with the chain rule, on a batch of 32 images. Plain gradient descent would then step against the gradient, <span class="math inline">\(\theta \leftarrow \theta - \eta\, g_t\)</span>, with learning rate <span class="math inline">\(\eta\)</span>. All my models use <strong>Adam</strong>, which keeps running averages of the gradient and of its square for every weight,</p>
+<p><span class="math display">\[
+m_t = \beta_1 m_{t-1} + (1 - \beta_1)\, g_t, \qquad
+v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
+\]</span></p>
+<p>corrects them for starting at zero, <span class="math inline">\(\hat m_t = m_t / (1 - \beta_1^t)\)</span> and <span class="math inline">\(\hat v_t = v_t / (1 - \beta_2^t)\)</span>, and updates</p>
+<p><span class="math display">\[
+\theta_{t+1} = \theta_t - \eta\, \frac{\hat m_t}{\sqrt{\hat v_t} + \epsilon}
+\]</span></p>
+<p>with the usual <span class="math inline">\(\beta_1 = 0.9\)</span>, <span class="math inline">\(\beta_2 = 0.999\)</span>. Dividing by <span class="math inline">\(\sqrt{\hat v_t}\)</span> gives every weight its own step size: weights with large, noisy gradients take smaller steps.</p>
+</section>
+<section id="two-ways-to-fight-memorisation" class="level3">
+<h3 class="anchored" data-anchor-id="two-ways-to-fight-memorisation">Two ways to fight memorisation</h3>
+<p>A network with millions of weights can memorise 1,600 training photos. Two layers make that harder:</p>
+<ul>
+<li><strong>Dropout</strong> multiplies each output <span class="math inline">\(a_j\)</span> of a layer by a random mask <span class="math inline">\(r_j\)</span>, which is 0 with probability <span class="math inline">\(p\)</span> and 1 otherwise, in every training step: <span class="math inline">\(\tilde a_j = r_j\, a_j\)</span>. The network cannot rely on any single neuron. At prediction time all neurons are on.</li>
+<li><strong>Batch normalisation</strong> rescales each output to mean 0 and variance 1 within the batch, <span class="math inline">\(\hat x = (x - \mu_B) / \sqrt{\sigma_B^2 + \epsilon}\)</span>, and then learns its own scale and shift, <span class="math inline">\(\gamma \hat x + \beta\)</span>. It makes training more stable.</li>
+</ul>
+</section>
+</section>
+<section id="the-three-models" class="level2">
+<h2 class="anchored" data-anchor-id="the-three-models">The three models</h2>
+<p>Model 1 and Model 2 are trained from scratch, with random starting weights. Model 3 uses transfer learning.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Binary task, 224 × 224</th>
+<th>Multiclass task, 128 × 128</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Model 1</strong>, simple CNN</td>
+<td>conv 32 → pool → conv 64 → pool → dense 128 → output</td>
+<td>the same</td>
+</tr>
+<tr class="even">
+<td><strong>Model 2</strong>, deeper CNN</td>
+<td>three blocks of two convolutions (32, 64, 128 filters) and a pool → dense 256 → dropout 0.5 → output</td>
+<td>two blocks of convolution, batch norm and pool (32, 64) → dense 128 → batch norm → dropout 0.2 → output</td>
+</tr>
+<tr class="odd">
+<td><strong>Model 3</strong>, VGG16</td>
+<td>frozen VGG16 base → dense 256 → dropout 0.5 → output</td>
+<td>the same, with ten outputs</td>
+</tr>
+</tbody>
+</table>
+<p>The output formula for the convolution sizes explains where the parameters of Model 1 live. A 224 × 224 image becomes 222 × 222 after the first 3 × 3 convolution, 111 after pooling, 109 after the second convolution and 54 after the second pooling. Flattening 64 feature maps of 54 × 54 gives 186,624 numbers, and connecting them to 128 neurons takes <span class="math inline">\(186{,}624 \times 128 + 128 = 23{,}888{,}000\)</span> weights. That is 99.9% of the model’s 23.9 million parameters. The convolutions, which do the actual looking, have fewer than 20,000.</p>
+<p><strong>Transfer learning.</strong> VGG16 is a 16-layer CNN trained on ImageNet, 1.3 million photos in 1,000 classes. Its 13 convolutional layers have learned general visual features: edges, textures, shapes, parts of objects. Model 3 keeps them frozen (14.7 million weights that are never updated) and trains only a new head on top. The food photos never change those layers, so the network only has to learn which of the features VGG16 already computes separate sushi from cheesecake.</p>
+<p>In the repository the layer sizes follow the Keras summaries printed in the thesis, and the tests check that every model has exactly the same number of trainable parameters. The training setup is the thesis’ too: Adam with learning rate 0.001 for Model 1 and 0.0001 for Model 2 and the VGG16 head, batches of 32, 10 epochs for the binary task and 20 for the multiclass task, and the model after the last epoch is the one that is scored.</p>
+<p>Here is Model 1 for the binary task in PyTorch:</p>
+<div id="2bd7c977" class="cell" data-execution_count="1">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torch <span class="im">import</span> nn</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>model_1 <span class="op">=</span> nn.Sequential(</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    nn.Conv2d(<span class="dv">3</span>, <span class="dv">32</span>, kernel_size<span class="op">=</span><span class="dv">3</span>), nn.ReLU(), nn.MaxPool2d(<span class="dv">2</span>),    <span class="co"># 224 -&gt; 222 -&gt; 111</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    nn.Conv2d(<span class="dv">32</span>, <span class="dv">64</span>, kernel_size<span class="op">=</span><span class="dv">3</span>), nn.ReLU(), nn.MaxPool2d(<span class="dv">2</span>),   <span class="co"># 111 -&gt; 109 -&gt; 54</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    nn.Flatten(),                                                   <span class="co"># 64 * 54 * 54 = 186,624</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    nn.Linear(<span class="dv">64</span> <span class="op">*</span> <span class="dv">54</span> <span class="op">*</span> <span class="dv">54</span>, <span class="dv">128</span>), nn.ReLU(),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    nn.Linear(<span class="dv">128</span>, <span class="dv">1</span>),                                              <span class="co"># one score: cheesecake or not</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>loss_fn <span class="op">=</span> nn.BCEWithLogitsLoss()        <span class="co"># sigmoid + binary cross-entropy in one step</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>optimiser <span class="op">=</span> torch.optim.Adam(model_1.parameters(), lr<span class="op">=</span><span class="fl">0.001</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The sigmoid is not in the model. <code>BCEWithLogitsLoss</code> applies it inside the loss, which is the same maths and numerically safer.</p>
+</section>
+<section id="what-the-thesis-found" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-thesis-found">What the thesis found</h2>
+<p>The thesis trained each model once and scored it on the validation photos. These are its numbers. Accuracy is computed from the confusion matrices printed in the thesis, and AUC is read from its ROC figures (for ten classes, the mean of the ten one-against-the-rest AUCs). AUC is the probability that the model gives a higher score to a random photo of the class than to a random photo of another class: 0.5 is guessing and 1 is perfect.</p>
+<table class="caption-top table">
+<caption>Results reported in the thesis (TensorFlow/Keras).</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Binary: accuracy</th>
+<th>Binary: AUC</th>
+<th>Ten classes: accuracy</th>
+<th>Ten classes: mean AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model 1, simple CNN</td>
+<td>65.3%</td>
+<td>0.69</td>
+<td>27.1%</td>
+<td>0.61</td>
+</tr>
+<tr class="even">
+<td>Model 2, deeper CNN</td>
+<td>74.3%</td>
+<td>0.85</td>
+<td>53.0%</td>
+<td>0.87</td>
+</tr>
+<tr class="odd">
+<td>Model 3, VGG16</td>
+<td>91.3%</td>
+<td>0.97</td>
+<td>78.8%</td>
+<td>0.97</td>
+</tr>
+</tbody>
+</table>
+<p>The conclusions were:</p>
+<ol type="1">
+<li><strong>The simple CNN overfits.</strong> Its training accuracy reached almost 100% within a few epochs, while validation accuracy stayed far lower.</li>
+<li><strong>More depth and regularisation help.</strong> Model 2, with more convolutions, dropout and (for ten classes) batch normalisation, did better on both tasks.</li>
+<li><strong>Transfer learning wins by a wide margin.</strong> VGG16 beat both networks trained from scratch on every metric, even though only its small head was trained.</li>
+</ol>
+</section>
+<section id="running-it-again" class="level2">
+<h2 class="anchored" data-anchor-id="running-it-again">Running it again</h2>
+<p>The repository implements the six models in PyTorch with the same layer sizes, dropout rates, learning rates, batch size and number of epochs as the thesis experiments. On my laptop (an Apple M4, using its GPU), the binary experiment takes about 5 minutes and the ten-class experiment about 10.</p>
+<table class="caption-top table">
+<caption>My runs, one per model (PyTorch, seed 123).</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Binary: accuracy</th>
+<th>Binary: AUC</th>
+<th>Ten classes: accuracy</th>
+<th>Ten classes: mean AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model 1, simple CNN</td>
+<td>68.3%</td>
+<td>0.75</td>
+<td>43.6%</td>
+<td>0.80</td>
+</tr>
+<tr class="even">
+<td>Model 2, deeper CNN</td>
+<td>83.5%</td>
+<td>0.90</td>
+<td>51.5%</td>
+<td>0.86</td>
+</tr>
+<tr class="odd">
+<td>Model 3, VGG16</td>
+<td>95.8%</td>
+<td>0.99</td>
+<td>85.2%</td>
+<td>0.99</td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="accuracy_comparison.png" class="img-fluid figure-img" alt="Grouped bar chart of validation accuracy for six models, thesis and rerun side by side. VGG16 is highest in both tasks."></p>
+<figcaption>Validation accuracy of every model, as reported in the thesis (grey) and in my runs (blue).</figcaption>
+</figure>
+</div>
+<p>The big picture holds. The order is the same in both tasks: VGG16 far ahead, then Model 2, then Model 1. Transfer learning reaches 95.8% on sushi against cheesecake and 85.2% on ten classes. But two numbers move a lot: Model 1 on ten classes scores 43.6% here and 27.1% in the thesis, and Model 2 on two classes 83.5% here and 74.3% there. I come back to both below.</p>
+<p>The training curves show the overfitting the thesis describes:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="binary_curves.png" class="img-fluid figure-img" alt="Training and validation curves of three models. For the two CNNs trained from scratch, training accuracy approaches 100% while validation loss rises after a few epochs."></p>
+<figcaption>Accuracy and loss per epoch for the three binary models. Blue is training, orange is validation.</figcaption>
+</figure>
+</div>
+<p>For Model 1, the validation loss is lowest at epoch 2 and then climbs, while the training loss falls to almost zero. The network is learning the 1,600 training photos, not sushi and cheesecake. Model 2 learns more slowly, with a ten times smaller step size, and holds out until epoch 7. VGG16 also reaches 100% on the training photos, but its validation loss stays low.</p>
+<p>In the ten-class task, the per-class AUC shows the same order for every dish:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="multiclass_class_auc.png" class="img-fluid figure-img" alt="Dot plot of per-class AUC for ten food classes. VGG16 is at 0.97 or higher for every class, the deeper CNN between 0.79 and 0.91, the simple CNN between 0.75 and 0.84."></p>
+<figcaption>AUC of each class against the other nine, for the three models.</figcaption>
+</figure>
+</div>
+<p>VGG16 still makes 293 mistakes on 1,980 photos, and they make sense. The most common one is cheesecake called sushi (22 of 200 cheesecakes), then sandwich called hot dog (20 of 300) and ice cream called cheesecake (16 of 200). Samosa, the smallest class with 49 validation photos, has the lowest recall: 69%.</p>
+</section>
+<section id="the-27-that-should-have-been-44" class="level2">
+<h2 class="anchored" data-anchor-id="the-27-that-should-have-been-44">The 27% that should have been 44%</h2>
+<p>Why would the same model score 27% in the thesis and 44% here? The thesis figures hold a clue. The mean training loss of Model 1 in its first epoch is about <strong>239</strong> in the binary task and <strong>31</strong> in the ten-class task.</p>
+<p>That is suspicious. A network that just guesses has a cross-entropy of <span class="math inline">\(\ln 2 \approx 0.69\)</span> for two classes and <span class="math inline">\(\ln 10 \approx 2.3\)</span> for ten. My first epochs average 0.93 and 1.90. A loss in the hundreds means the network starts out confidently wrong, with huge outputs. One way to get there is to feed it pixel values from 0 to 255 instead of 0 to 1. Every input is then 255 times larger, so are the outputs of the first layer, and the first updates of Adam overshoot.</p>
+<p>The training code of the thesis confirms it. The images were loaded with Keras’ <code>image_dataset_from_directory</code>, which returns pixels from 0 to 255, and only two models changed the scale: Model 2 of the ten-class task starts with a <code>Rescaling(1/255)</code> layer, and VGG16 of the ten-class task applies VGG16’s own preprocessing. The other four models got the raw values. And the one CNN with a rescaling layer is exactly where the thesis and my run agree: 53.0% and 51.5%.</p>
+<p>So I reran the thesis setting. The repository has a <code>--raw-pixels</code> option that multiplies the input by 255 and changes nothing else:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="input_scaling.png" class="img-fluid figure-img" alt="Two line charts of validation accuracy per epoch for Model 1. With unscaled pixels the accuracy is lower in both tasks; in the ten-class task it ends close to the thesis value."></p>
+<figcaption>Validation accuracy of Model 1 per epoch, with pixels scaled to 0–1 (blue) and left at 0–255 (orange). The dashed line is the final accuracy reported in the thesis.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Run</th>
+<th>First-epoch loss</th>
+<th>Accuracy</th>
+<th>AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ten classes, Model 1, pixels 0–1</td>
+<td>1.90</td>
+<td>43.6%</td>
+<td>0.80</td>
+</tr>
+<tr class="even">
+<td>Ten classes, Model 1, pixels 0–255</td>
+<td>22.0</td>
+<td>30.6%</td>
+<td>0.66</td>
+</tr>
+<tr class="odd">
+<td>Ten classes, Model 1, thesis</td>
+<td>about 31</td>
+<td>27.1%</td>
+<td>0.61</td>
+</tr>
+<tr class="even">
+<td>Binary, Model 2, pixels 0–1</td>
+<td>0.67</td>
+<td>83.5%</td>
+<td>0.90</td>
+</tr>
+<tr class="odd">
+<td>Binary, Model 2, pixels 0–255</td>
+<td>3.5</td>
+<td>76.8%</td>
+<td>0.87</td>
+</tr>
+<tr class="even">
+<td>Binary, Model 2, thesis</td>
+<td>about 7</td>
+<td>74.3%</td>
+<td>0.85</td>
+</tr>
+<tr class="odd">
+<td>Binary, Model 1, pixels 0–1</td>
+<td>0.93</td>
+<td>68.3%</td>
+<td>0.75</td>
+</tr>
+<tr class="even">
+<td>Binary, Model 1, pixels 0–255</td>
+<td>178</td>
+<td>56.3%</td>
+<td>0.64</td>
+</tr>
+<tr class="odd">
+<td>Binary, Model 1, thesis</td>
+<td>about 239</td>
+<td>65.3%</td>
+<td>0.69</td>
+</tr>
+</tbody>
+</table>
+<p>With unscaled pixels the first-epoch loss jumps to the thesis’ range, and the two big gaps almost close: 30.6% against the thesis’ 27.1% for ten classes, 76.8% against 74.3% for binary Model 2. Binary Model 1 does not fit as neatly. On raw pixels its validation accuracy hovers around the thesis’ 65% for most of the run, then drops to 56.3% in the last epoch. One line of preprocessing explains most of the differences, but not all of them.</p>
+<p>VGG16 is better here in both tasks, by 4.5 points on two classes and 6.4 on ten. Part of that is the weights themselves: torchvision’s VGG16 and the Keras VGG16 were trained separately and expect differently prepared input. In the binary thesis experiment VGG16 also got the raw pixels, without the preprocessing it was trained with, and still reached 91%.</p>
+</section>
+<section id="one-run-is-one-sample" class="level2">
+<h2 class="anchored" data-anchor-id="one-run-is-one-sample">One run is one sample</h2>
+<p>Every number so far comes from a single training run, and so does every number in the thesis. To see how much that matters, I trained the binary models four more times with other seeds. A seed changes the starting weights, the order of the batches and the dropout masks, but not the photos.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="binary_seed_spread.png" class="img-fluid figure-img" alt="Dot plot of five validation accuracies per model. VGG16 runs lie between 95% and 96%, Model 2 between 75.5% and 83.5%, Model 1 between 68% and 74%."></p>
+<figcaption>Validation accuracy of five training runs per model, binary task. The grey diamond is the thesis result.</figcaption>
+</figure>
+</div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Binary task</th>
+<th>Accuracy over 5 seeds</th>
+<th>Mean</th>
+<th>Thesis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model 1, simple CNN</td>
+<td>68.3% to 73.8%</td>
+<td>71.0%</td>
+<td>65.3%</td>
+</tr>
+<tr class="even">
+<td>Model 2, deeper CNN</td>
+<td>75.5% to 83.5%</td>
+<td>81.2%</td>
+<td>74.3%</td>
+</tr>
+<tr class="odd">
+<td>Model 3, VGG16</td>
+<td>95.0% to 96.3%</td>
+<td>95.6%</td>
+<td>91.3%</td>
+</tr>
+</tbody>
+</table>
+<p>Model 2 moves by 8 points from one seed to another, and the run I reported above ties for its best. VGG16 moves by about one point: it trains only a small head on features that never change. On 400 validation photos, a single photo is a quarter of a point, and even a perfectly stable model would land about two points higher or lower on a different 400 photos, because the standard error of an accuracy near 80% is <span class="math inline">\(\sqrt{0.8 \cdot 0.2 / 400} = 2\%\)</span>. A gap of a few points between two CNNs trained once from scratch does not mean much.</p>
+</section>
+<section id="augmentation" class="level2">
+<h2 class="anchored" data-anchor-id="augmentation">Augmentation</h2>
+<p>The thesis describes the transformations used to train CNNs, but its experiments train on the resized photos only. With <code>--augment</code>, every training photo is flipped, rotated by up to 20°, shifted, zoomed and sheared at random in every epoch, so the network never sees exactly the same pixels twice.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Binary task</th>
+<th>Final training accuracy</th>
+<th>Validation accuracy</th>
+<th>AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model 1</td>
+<td>98.9%</td>
+<td>68.3%</td>
+<td>0.75</td>
+</tr>
+<tr class="even">
+<td>Model 1, augmented</td>
+<td>80.8%</td>
+<td>75.0%</td>
+<td>0.89</td>
+</tr>
+<tr class="odd">
+<td>Model 2</td>
+<td>90.6%</td>
+<td>83.5%</td>
+<td>0.90</td>
+</tr>
+<tr class="even">
+<td>Model 2, augmented</td>
+<td>82.6%</td>
+<td>84.8%</td>
+<td>0.94</td>
+</tr>
+</tbody>
+</table>
+<p>Memorising gets harder, so training accuracy drops and validation accuracy rises. The small model gains the most: its AUC goes from 0.75 to 0.89. Neither comes close to VGG16.</p>
+</section>
+<section id="what-i-would-tell-a-student-starting-a-project-like-this" class="level2">
+<h2 class="anchored" data-anchor-id="what-i-would-tell-a-student-starting-a-project-like-this">What I would tell a student starting a project like this</h2>
+<ol type="1">
+<li><strong>Read the first-epoch loss.</strong> Before training starts, compare it with the loss of guessing: <span class="math inline">\(\ln K\)</span> for <span class="math inline">\(K\)</span> balanced classes. If it is 100 times larger, something is wrong with the input, and the network will spend its first epochs recovering.</li>
+<li><strong>Scale the inputs, and give a pre-trained network the preprocessing it was trained with.</strong> Pixels from 0 to 1 for a network trained from scratch; for the torchvision VGG16 weights, each colour channel standardised with the ImageNet mean and standard deviation. Check it in the code that runs, not in the code you meant to write: in my thesis, four of the six models never got it.</li>
+<li><strong>Count where the parameters are.</strong> In the small CNNs, 99.9% of the weights sit in one dense layer that looks at the flattened feature maps. That layer is what memorises the training photos.</li>
+<li><strong>With a few thousand photos, start from a pre-trained network.</strong> VGG16 learned its features from 1.3 million images. Training only its head took seconds and beat everything I trained from scratch: by 12 points on two classes and by 34 on ten.</li>
+<li><strong>Watch the validation loss, not only the accuracy.</strong> It shows overfitting earlier: for binary Model 1 it was already rising after epoch 2.</li>
+<li><strong>One run is one sample.</strong> Before explaining a difference of a few points, train again with another seed.</li>
+</ol>
+</section>
+<section id="the-code" class="level2">
+<h2 class="anchored" data-anchor-id="the-code">The code</h2>
+<p>The package, the tests and a walkthrough notebook with every figure are in the <a href="https://github.com/jovanailin/food-image-classification-cnn">repository</a>. <code>python -m food_cnn.download</code> fetches the data, and two commands rerun both experiments. The notebook also has the image transformations from the thesis (resizing, rotation, shear, erosion and dilation, blur), each written from its formula in NumPy, and a convolution written as two loops that gives the same numbers as PyTorch.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jovanailin\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

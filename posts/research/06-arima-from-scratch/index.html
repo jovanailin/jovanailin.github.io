@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-07">
+<meta name="description" content="What stationary means, how differencing gets you there, and AR, MA and ARIMA models written with NumPy: the residual recursion, the fit, the forecast and its interval. Checked against statsmodels and used on five years of electricity consumption.">
+
+<title>ARIMA from scratch in Python with NumPy – Jovana Ilin</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-351285e4f36a746a233153dc098ffc69.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-17f392c82082e2a55e165ddc303e9f1f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-351285e4f36a746a233153dc098ffc69.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+<meta property="og:title" content="ARIMA from scratch in Python with NumPy – Jovana Ilin">
+<meta property="og:description" content="What stationary means, how differencing gets you there, and AR, MA and ARIMA models written with NumPy: the residual recursion, the fit, the forecast and its interval. Checked against statsmodels and used on five years of electricity consumption.">
+<meta property="og:image" content="https://jovanailin.github.io/posts/research/06-arima-from-scratch/thumbnail.png">
+<meta property="og:site_name" content="Jovana Ilin">
+<meta property="og:image:height" content="420">
+<meta property="og:image:width" content="1050">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Jovana Ilin</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../learn.html"> 
+<span class="menu-text">First steps</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../industry.html"> 
+<span class="menu-text">Industry</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-problem" id="toc-the-problem" class="nav-link active" data-scroll-target="#the-problem">The problem</a></li>
+  <li><a href="#the-idea" id="toc-the-idea" class="nav-link" data-scroll-target="#the-idea">The idea</a></li>
+  <li><a href="#the-maths" id="toc-the-maths" class="nav-link" data-scroll-target="#the-maths">The maths</a></li>
+  <li><a href="#making-the-series-stationary" id="toc-making-the-series-stationary" class="nav-link" data-scroll-target="#making-the-series-stationary">Making the series stationary</a></li>
+  <li><a href="#the-implementation" id="toc-the-implementation" class="nav-link" data-scroll-target="#the-implementation">The implementation</a></li>
+  <li><a href="#on-the-load" id="toc-on-the-load" class="nav-link" data-scroll-target="#on-the-load">On the load</a></li>
+  <li><a href="#check-against-statsmodels" id="toc-check-against-statsmodels" class="nav-link" data-scroll-target="#check-against-statsmodels">Check against statsmodels</a></li>
+  <li><a href="#what-can-go-wrong" id="toc-what-can-go-wrong" class="nav-link" data-scroll-target="#what-can-go-wrong">What can go wrong</a></li>
+  <li><a href="#what-you-only-learn-by-writing-it-yourself" id="toc-what-you-only-learn-by-writing-it-yourself" class="nav-link" data-scroll-target="#what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</a></li>
+  <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">ARIMA from scratch in Python with NumPy</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">research</div>
+    <div class="quarto-category">from scratch</div>
+    <div class="quarto-category">time series</div>
+    <div class="quarto-category">ARIMA</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    What stationary means, how differencing gets you there, and AR, MA and ARIMA models written with NumPy: the residual recursion, the fit, the forecast and its interval. Checked against statsmodels and used on five years of electricity consumption.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 7, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>In a time series course, ARIMA is a page of polynomials in a letter <span class="math inline">\(B\)</span>. In a library it is one line, <code>ARIMA(y, order=(1, 1, 1)).fit()</code>. Neither tells you what the model does with your numbers. Writing it once does.</p>
+<p>I did the analysis in this post together with Sonja Rabrenović and Boris Jovanović. The AR, MA and ARIMA models in it are written from scratch.</p>
+<section id="the-problem" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
+<p>The series is the daily mean electricity load of Serbia in megawatts, from April 2015 to September 2020. That is 2,009 days. The question is:</p>
+<blockquote class="blockquote">
+<p>Given the load of every day so far, what will it be on each of the next 14 days, and how sure can I be?</p>
+</blockquote>
+<p><img src="load.png" class="img-fluid" alt="Line chart of daily electricity load from 2015 to 2020. It is high every winter, low every summer, with a fast weekly wiggle on top."></p>
+<p>Two patterns are visible. The load is high in winter and low in summer. On top of that there is a fast wiggle: every Sunday is lower than the Thursday before it.</p>
+<p>I fit the models on the days up to 30 September 2018 and keep the last two years for testing.</p>
+</section>
+<section id="the-idea" class="level2">
+<h2 class="anchored" data-anchor-id="the-idea">The idea</h2>
+<p>An ARIMA model is three ideas, one for each part of its name.</p>
+<ul>
+<li><strong>AR, autoregressive.</strong> Today’s value is a weighted sum of the last few values, plus a surprise.</li>
+<li><strong>MA, moving average.</strong> Today’s value is a weighted sum of the last few <em>surprises</em>, plus a new one.</li>
+<li><strong>I, integrated.</strong> Do not model the series. Model its day-to-day changes, and add them up at the end.</li>
+</ul>
+<p>AR and MA models only make sense for a <strong>stationary</strong> series: one that has no trend or season and looks statistically the same in every stretch. Electricity load is not like that. So the work has two halves. First make the series stationary. Then describe what is left with a few AR and MA terms.</p>
+</section>
+<section id="the-maths" class="level2">
+<h2 class="anchored" data-anchor-id="the-maths">The maths</h2>
+<p><strong>Stationarity.</strong> A series is stationary when its mean and variance do not change over time, and the relationship between two days depends only on how far apart they are.</p>
+<p><strong>Autocorrelation.</strong> The tool for seeing this is the autocorrelation function (ACF). It is the correlation of the series with itself <span class="math inline">\(k\)</span> days earlier:</p>
+<p><span class="math display">\[\hat\rho_k = \frac{\sum_{t=k+1}^{T} (y_t - \bar y)(y_{t-k} - \bar y)}{\sum_{t=1}^{T} (y_t - \bar y)^2}\]</span></p>
+<p>For a stationary series it falls to zero within a few lags. If the series were pure noise, 95% of the <span class="math inline">\(\hat\rho_k\)</span> would lie within <span class="math inline">\(\pm 1.96 / \sqrt{T}\)</span>.</p>
+<p><strong>Differencing.</strong> The backshift operator <span class="math inline">\(B\)</span> moves a series one step back: <span class="math inline">\(B y_t = y_{t-1}\)</span>. The first difference is</p>
+<p><span class="math display">\[(1 - B)\, y_t = y_t - y_{t-1}\]</span></p>
+<p>and the weekly difference is <span class="math inline">\((1 - B^7)\, y_t = y_t - y_{t-7}\)</span>. A difference removes whatever stays the same between the two days: a slowly moving level in the first case, a repeating week in the second.</p>
+<p><strong>AR(p).</strong> With <span class="math inline">\(w_t\)</span> the stationary series, <span class="math inline">\(\mu\)</span> its mean and <span class="math inline">\(a_t\)</span> the surprise of day <span class="math inline">\(t\)</span> (independent noise with variance <span class="math inline">\(\sigma^2\)</span>):</p>
+<p><span class="math display">\[w_t - \mu = \phi_1 (w_{t-1} - \mu) + \dots + \phi_p (w_{t-p} - \mu) + a_t\]</span></p>
+<p><strong>MA(q).</strong></p>
+<p><span class="math display">\[w_t - \mu = a_t + \theta_1 a_{t-1} + \dots + \theta_q a_{t-q}\]</span></p>
+<p><strong>ARMA(p, q)</strong> has both. With the polynomials <span class="math inline">\(\phi(B) = 1 - \phi_1 B - \dots - \phi_p B^p\)</span> and <span class="math inline">\(\theta(B) = 1 + \theta_1 B + \dots + \theta_q B^q\)</span> it fits on one line:</p>
+<p><span class="math display">\[\phi(B)\,(w_t - \mu) = \theta(B)\, a_t\]</span></p>
+<p><strong>ARIMA(p, d, q)</strong> is an ARMA(p, q) for the series differenced <span class="math inline">\(d\)</span> times, <span class="math inline">\(w_t = (1 - B)^d y_t\)</span>. The <strong>seasonal</strong> version adds a weekly difference and weekly AR and MA terms, which are the same polynomials in <span class="math inline">\(B^7\)</span>:</p>
+<p><span class="math display">\[\phi(B)\,\Phi(B^7)\,(1 - B)^d (1 - B^7)^D\, y_t = \theta(B)\,\Theta(B^7)\, a_t\]</span></p>
+<p><strong>How to tell them apart.</strong> Each model leaves a fingerprint in the ACF and in the partial autocorrelation function (PACF), which measures the correlation at lag <span class="math inline">\(k\)</span> after the shorter lags have been accounted for:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="arma_signatures.png" class="img-fluid figure-img" alt="Six small bar charts. AR(1): ACF decays slowly, PACF has one bar. MA(1): ACF has one bar, PACF decays with alternating signs. ARMA(1,1): both decay."></p>
+<figcaption>Theoretical ACF (blue) and PACF from a long simulation (orange) of three models.</figcaption>
+</figure>
+</div>
+<p>An AR(p) has a PACF that stops after lag <span class="math inline">\(p\)</span>. An MA(q) has an ACF that stops after lag <span class="math inline">\(q\)</span>. An ARMA has neither.</p>
+<p><strong>Fitting.</strong> An AR model is a linear regression of <span class="math inline">\(w_t\)</span> on its own past, so least squares solves it. An MA model is harder, because the surprises <span class="math inline">\(a_t\)</span> are not observed. But if I <em>guess</em> the coefficients, I can compute the surprises one after another:</p>
+<p><span class="math display">\[a_t = (w_t - \mu) - \sum_{i=1}^{p} \phi_i\,(w_{t-i} - \mu) - \sum_{j=1}^{q} \theta_j\, a_{t-j}\]</span></p>
+<p>starting with zeros for the surprises before the data begins. The best coefficients are the ones that make <span class="math inline">\(\sum_t a_t^2\)</span> smallest. For normal noise this is the maximum likelihood estimate, conditional on the starting values.</p>
+<p><strong>Forecasting.</strong> Run the model’s equation forward and replace every future surprise by its mean, zero. For the interval, write the model as a weighted sum of all past surprises, <span class="math inline">\(y_t = \sum_j \psi_j a_{t-j}\)</span>. The error of a forecast <span class="math inline">\(h\)</span> days ahead consists of the <span class="math inline">\(h\)</span> surprises that have not happened yet, so</p>
+<p><span class="math display">\[\text{Var}(y_{T+h} - \hat y_{T+h}) = \sigma^2 \left(\psi_0^2 + \psi_1^2 + \dots + \psi_{h-1}^2\right)\]</span></p>
+<p>and the 95% interval is <span class="math inline">\(\hat y_{T+h} \pm 1.96\)</span> times its square root.</p>
+</section>
+<section id="making-the-series-stationary" class="level2">
+<h2 class="anchored" data-anchor-id="making-the-series-stationary">Making the series stationary</h2>
+<p>The autocorrelation function is three lines:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> acf(x, nlags):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> x <span class="op">-</span> x.mean()</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array([<span class="fl">1.0</span>] <span class="op">+</span> [x[k:] <span class="op">@</span> x[:<span class="op">-</span>k] <span class="op">/</span> (x <span class="op">@</span> x) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, nlags <span class="op">+</span> <span class="dv">1</span>)])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>and differencing is one:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> difference(x, lag<span class="op">=</span><span class="dv">1</span>):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x[lag:] <span class="op">-</span> x[:<span class="op">-</span>lag]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Here is the ACF of the load, of its first difference, and of the first difference differenced again at lag 7:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="acf_steps.png" class="img-fluid figure-img" alt="Three autocorrelation plots. The level decays very slowly from 0.97. After one difference there are spikes of 0.5 at lags 7, 14, 21, 28 and 35. After the weekly difference only lag 1 and a negative spike at lag 7 remain."></p>
+<figcaption>The orange bars are the multiples of 7. The grey band is where the autocorrelations of pure noise would fall.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>The load itself.</strong> The autocorrelation is 0.97 at lag 1 and still 0.87 two weeks back. Every day looks like the day before, because both are in the same season. This is not stationary.</li>
+<li><strong>After one difference.</strong> The standard deviation falls from 724 to 174 MW, and the slow decay is gone. What is left is the week: spikes of 0.5 at lags 7, 14, 21 and so on.</li>
+<li><strong>After the weekly difference too.</strong> Two spikes are left, a small one at lag 1 and a large negative one at lag 7. That is a series I can model.</li>
+</ul>
+<p>I come back to that negative spike in the last section. It is hiding something.</p>
+</section>
+<section id="the-implementation" class="level2">
+<h2 class="anchored" data-anchor-id="the-implementation">The implementation</h2>
+<p><strong>AR by least squares.</strong> Put the lagged values in a matrix and solve:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_ar(w, p):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    X <span class="op">=</span> np.column_stack([w[p <span class="op">-</span> i:<span class="bu">len</span>(w) <span class="op">-</span> i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, p <span class="op">+</span> <span class="dv">1</span>)] <span class="op">+</span> [np.ones(<span class="bu">len</span>(w) <span class="op">-</span> p)])</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    beta <span class="op">=</span> np.linalg.lstsq(X, w[p:], rcond<span class="op">=</span><span class="va">None</span>)[<span class="dv">0</span>]</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> beta[:p], beta[p]                      <span class="co"># phi, constant</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>On the first differences of the load, an AR(7) gives</p>
+<pre class="text"><code>phi = [ 0.05 -0.15 -0.09 -0.11 -0.08 -0.09  0.41]</code></pre>
+<p>The model has found the week on its own: the change of a day looks most like the change seven days earlier.</p>
+<p><strong>The residual recursion.</strong> This is the heart of MA and ARMA models. It is the formula above, as a loop:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> residuals(w, phi, theta, mu):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> w <span class="op">-</span> mu</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    p, q <span class="op">=</span> <span class="bu">len</span>(phi), <span class="bu">len</span>(theta)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> np.zeros(<span class="bu">len</span>(w))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(p, <span class="bu">len</span>(w)):</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        ar <span class="op">=</span> <span class="bu">sum</span>(phi[i] <span class="op">*</span> w[t <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> i] <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(p))</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        ma <span class="op">=</span> <span class="bu">sum</span>(theta[j] <span class="op">*</span> a[t <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> j] <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(q) <span class="cf">if</span> t <span class="op">-</span> <span class="dv">1</span> <span class="op">-</span> j <span class="op">&gt;=</span> p)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        a[t] <span class="op">=</span> w[t] <span class="op">-</span> ar <span class="op">-</span> ma</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a[p:]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>The fit.</strong> Hand the residuals to an optimiser that minimises their sum of squares:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.optimize <span class="im">import</span> least_squares</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> fit_arma(w, p, q):</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> unpack(x):</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> x[<span class="dv">1</span>:<span class="dv">1</span> <span class="op">+</span> p], x[<span class="dv">1</span> <span class="op">+</span> p:], x[<span class="dv">0</span>]        <span class="co"># phi, theta, mu</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    start <span class="op">=</span> np.r_[w.mean(), np.zeros(p <span class="op">+</span> q)]</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    best <span class="op">=</span> least_squares(<span class="kw">lambda</span> x: residuals(w, <span class="op">*</span>unpack(x)), start, method<span class="op">=</span><span class="st">"lm"</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> unpack(best.x)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>That is a complete ARMA estimator. An ARIMA is the same function called on <code>difference(y)</code>.</p>
+<p><strong>Seasonal terms cost nothing extra.</strong> A seasonal MA term multiplies two polynomials: <span class="math inline">\((1 + \theta_1 B)(1 + \Theta_1 B^7) = 1 + \theta_1 B + \Theta_1 B^7 + \theta_1 \Theta_1 B^8\)</span>. So a seasonal model is an ordinary MA(8) whose coefficients are tied together, and <code>np.convolve</code> does the multiplication:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>ma <span class="op">=</span> np.convolve([<span class="dv">1</span>, theta1], [<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, Theta1])    <span class="co"># theta(B) * Theta(B^7)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In the package the Python loop is replaced by <code>scipy.signal.lfilter</code>, which runs the same recursion in C. The tests check that both give the same residuals.</p>
+<p><strong>The forecast.</strong> For the interval I need the <span class="math inline">\(\psi\)</span> weights. They are the response of the whole model, differences included, to a single surprise of size 1:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.signal <span class="im">import</span> lfilter</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> psi_weights(ar_poly, ma_poly, n):</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    impulse <span class="op">=</span> np.zeros(n)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    impulse[<span class="dv">0</span>] <span class="op">=</span> <span class="fl">1.0</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> lfilter(ma_poly, ar_poly, impulse)     <span class="co"># theta(B) / phi(B), term by term</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>se <span class="op">=</span> np.sqrt(sigma2 <span class="op">*</span> np.cumsum(psi_weights(ar_poly, ma_poly, <span class="dv">14</span>) <span class="op">**</span> <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Here <code>ar_poly</code> is <span class="math inline">\(\phi(B)\)</span> multiplied by <span class="math inline">\((1 - B)\)</span> and by <span class="math inline">\((1 - B^7)\)</span>, again with <code>np.convolve</code>.</p>
+</section>
+<section id="on-the-load" class="level2">
+<h2 class="anchored" data-anchor-id="on-the-load">On the load</h2>
+<p>The ACF after both differences has one spike at lag 1 and one at lag 7. That is the fingerprint of an MA(1) multiplied by a weekly MA(1). The model is called SARIMA<span class="math inline">\((0,1,1)(0,1,1)_7\)</span>, and it has two coefficients:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> loadts <span class="im">as</span> lt</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> lt.ARIMA((<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>), (<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">7</span>)).fit(y_train)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre class="text"><code>          estimate      s.e.       t
+theta1      0.1794    0.0277    6.49
+Theta1     -0.9404    0.0096  -97.61
+sigma2 = 1.536e+04, log-lik = -7923.16, AIC = 15852.33, n = 1270</code></pre>
+<p>A typical one-day surprise is <span class="math inline">\(\sqrt{15360} = 124\)</span> MW, less than 3% of the load. And the forecast for the two weeks after the training data ends:</p>
+<p><img src="forecast.png" class="img-fluid" alt="Line chart. Four weeks of observed load, then a 14-day forecast with a weekly dip on each weekend and a shaded interval that widens with the horizon. The actual values stay inside the interval. Orange dots from statsmodels lie close to the forecast."></p>
+<p>The forecast repeats the shape of the week and the actual values stay inside the interval. The interval widens fast. The reason is in the <span class="math inline">\(\psi\)</span> weights, which start as 1, 1.18, 1.18, 1.18: because of the first difference, a surprise never fades. It moves the level for good.</p>
+<p>Over the whole test period (two years, a new forecast from every day), the one-day-ahead forecast of this model is off by 1.94% on average. Repeating the same day of last week is off by 4.93%, and repeating yesterday by 3.18%. The 95% interval contains the actual value on 94.8% of the days.</p>
+</section>
+<section id="check-against-statsmodels" class="level2">
+<h2 class="anchored" data-anchor-id="check-against-statsmodels">Check against statsmodels</h2>
+<p><code>statsmodels</code> fits the same models by exact maximum likelihood. On a simulated ARMA(2,1) with 3,000 values, where I know the truth:</p>
+<pre class="text"><code>true            mu 5.0000   phi1 0.6000   phi2 -0.2000   theta1 0.4000
+mine            mu 5.0155   phi1 0.6030   phi2 -0.2002   theta1 0.4115
+statsmodels     mu 5.0149   phi1 0.6033   phi2 -0.2007   theta1 0.4108</code></pre>
+<p>The two estimates agree to within 0.001. If I hand <code>statsmodels</code> my coefficients for the load model, its 14 forecasts differ from mine by at most 0.004 MW and its standard errors agree to ten digits. So the recursion and the <span class="math inline">\(\psi\)</span> weights are right.</p>
+<p>When <code>statsmodels</code> estimates the load model itself, it does not quite agree:</p>
+<pre class="text"><code>mine            theta1 0.179   Theta1 -0.940   sigma2 15360
+statsmodels     theta1 0.194   Theta1 -1.000   sigma2 14356</code></pre>
+<p>Its weekly coefficient is exactly -1, and its forecasts differ from mine by up to 77 MW. Those are the orange dots in the chart. This is not a bug in either. It is the most interesting thing in this post, and it is the fourth item below.</p>
+</section>
+<section id="what-can-go-wrong" class="level2">
+<h2 class="anchored" data-anchor-id="what-can-go-wrong">What can go wrong</h2>
+<p><strong>1. Forgetting the season.</strong> ARIMA(1,1,1) is the model most tutorials reach for. On this series its one-day error is 3.09%, no better than repeating yesterday (3.18%). Its residuals show why:</p>
+<p><img src="residual_acf.png" class="img-fluid" alt="Two autocorrelation plots of residuals. For ARIMA(1,1,1) there are spikes of 0.4 to 0.5 at lags 7, 14, 21 and 28. For the seasonal model all bars are close to the noise band."></p>
+<p>The week is still in them. A model is finished when its residuals look like noise. The Ljung-Box test puts a number on that: it adds up the squared autocorrelations of the residuals, <span class="math inline">\(Q = T(T+2) \sum_{k=1}^{m} \hat\rho_k^2 / (T - k)\)</span>. For ARIMA(1,1,1) and 14 lags, <span class="math inline">\(Q = 686\)</span>. For the seasonal model, <span class="math inline">\(Q = 36\)</span>.</p>
+<p><strong>2. Differencing once too often.</strong> If one difference is good, are two better? The standard deviation says no: 724 MW for the load, 174 MW after one difference, 236 MW after two. Differencing a series that is already stationary adds noise and creates a negative autocorrelation at lag 1 that was not there before (-0.35 here). Stop when the variance stops falling.</p>
+<p><strong>3. Trusting a unit-root test alone.</strong> The ADF test asks whether a series needs differencing. For the load its statistic is -2.82 and the 5% critical value is -2.86, so it says “cannot rule out a unit root”. The KPSS test asks the opposite question, and it says “cannot rule out stationarity”. Both shrug. The tests are built for trends and random walks, and this series has a yearly cycle with only five and a half repetitions. The ACF plot was clearer than both.</p>
+<p><strong>4. Differencing a pattern that is fixed.</strong> Back to the negative spike at lag 7, and to <code>statsmodels</code> saying <span class="math inline">\(\Theta_1 = -1\)</span>. Suppose the daily changes are a <em>fixed</em> weekly pattern plus noise, <span class="math inline">\(d_t = s_t + e_t\)</span> with <span class="math inline">\(s_t = s_{t-7}\)</span>. Then</p>
+<p><span class="math display">\[d_t - d_{t-7} = e_t - e_{t-7}\]</span></p>
+<p>The pattern is gone, but at a price: the result is a weekly MA with a coefficient of exactly -1, an autocorrelation of -0.5 at lag 7, and twice the noise variance. That is what the data show: a spike of -0.52, a coefficient of -0.94 or -1.00, and a standard deviation that did not fall at all with the weekly difference (174 MW before and after).</p>
+<p>So the weekly pattern of electricity load is close to fixed, and differencing was the wrong tool for it. Subtracting the average change of each weekday does better: the standard deviation falls to 121 MW. A model that describes the week with fixed weekday effects and leaves only the rest to ARIMA has a one-day error of 1.81%, against 1.94% for this one. That is the subject of the <a href="../../../posts/research/03-electricity-load-forecast/index.html">post on forecasting the load</a>.</p>
+<p>The same case explains the disagreement with <code>statsmodels</code>. A coefficient of exactly -1 sits on the edge of what an MA model allows. My method, conditional on zero starting values, cannot reach the edge. The exact likelihood can. Everywhere else the two methods agree.</p>
+</section>
+<section id="what-you-only-learn-by-writing-it-yourself" class="level2">
+<h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
+<p><strong>An MA model is a recursion, not a regression.</strong> You cannot fit it without computing the surprises one by one, and each surprise depends on all the earlier ones. That is why AR models have a formula and MA models need an optimiser.</p>
+<p><strong>Seasonal ARIMA is polynomial multiplication.</strong> The notation <span class="math inline">\((p,d,q)(P,D,Q)_s\)</span> looks like a new kind of model. In code it is <code>np.convolve</code> on two short arrays, and everything else stays the same.</p>
+<p><strong>The interval comes from the differences, not from the coefficients.</strong> With <span class="math inline">\(d = 1\)</span> the <span class="math inline">\(\psi\)</span> weights do not die out, so the interval grows like <span class="math inline">\(\sqrt{h}\)</span> no matter how well the model fits. If your interval explodes, look at <span class="math inline">\(d\)</span>.</p>
+<p><strong>A coefficient at -1 is a message.</strong> It means the model is undoing a difference you should not have taken.</p>
+</section>
+<section id="the-code" class="level2">
+<h2 class="anchored" data-anchor-id="the-code">The code</h2>
+<p>The package, the tests and the comparison with exponential smoothing, GARCH and gradient boosting are in the <a href="https://github.com/jovanailin/electricity-load-time-series">repository</a>. The <a href="https://github.com/jovanailin/electricity-load-time-series/blob/main/notebooks/walkthrough.ipynb">walkthrough notebook</a> goes through the whole analysis step by step.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jovanailin\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

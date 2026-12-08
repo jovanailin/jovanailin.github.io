@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-07">
+<meta name="description" content="How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours: consensus ADMM step by step, experiments on two real datasets, and what the convergence theory does and does not promise.">
+
+<title>Decentralized ADMM: train one model without sharing data – Jovana Ilin</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-351285e4f36a746a233153dc098ffc69.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-17f392c82082e2a55e165ddc303e9f1f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-351285e4f36a746a233153dc098ffc69.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+<meta property="og:title" content="Decentralized ADMM: train one model without sharing data – Jovana Ilin">
+<meta property="og:description" content="How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours: consensus ADMM step by step, experiments on two real datasets, and what the convergence theory does and does not promise.">
+<meta property="og:image" content="https://jovanailin.github.io/posts/research/04-distributed-admm/thumbnail.png">
+<meta property="og:site_name" content="Jovana Ilin">
+<meta property="og:image:height" content="526">
+<meta property="og:image:width" content="453">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Jovana Ilin</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../learn.html"> 
+<span class="menu-text">First steps</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../industry.html"> 
+<span class="menu-text">Industry</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-setting" id="toc-the-setting" class="nav-link active" data-scroll-target="#the-setting">The setting</a></li>
+  <li><a href="#the-obvious-idea-and-its-flaw" id="toc-the-obvious-idea-and-its-flaw" class="nav-link" data-scroll-target="#the-obvious-idea-and-its-flaw">The obvious idea and its flaw</a></li>
+  <li><a href="#admm-step-by-step" id="toc-admm-step-by-step" class="nav-link" data-scroll-target="#admm-step-by-step">ADMM, step by step</a>
+  <ul class="collapse">
+  <li><a href="#step-1-give-everyone-a-copy" id="toc-step-1-give-everyone-a-copy" class="nav-link" data-scroll-target="#step-1-give-everyone-a-copy">Step 1: give everyone a copy</a></li>
+  <li><a href="#step-2-put-a-price-on-disagreement" id="toc-step-2-put-a-price-on-disagreement" class="nav-link" data-scroll-target="#step-2-put-a-price-on-disagreement">Step 2: put a price on disagreement</a></li>
+  <li><a href="#step-3-alternate" id="toc-step-3-alternate" class="nav-link" data-scroll-target="#step-3-alternate">Step 3: alternate</a></li>
+  <li><a href="#step-4-what-one-node-does" id="toc-step-4-what-one-node-does" class="nav-link" data-scroll-target="#step-4-what-one-node-does">Step 4: what one node does</a></li>
+  </ul></li>
+  <li><a href="#three-ways-to-group-the-nodes" id="toc-three-ways-to-group-the-nodes" class="nav-link" data-scroll-target="#three-ways-to-group-the-nodes">Three ways to group the nodes</a></li>
+  <li><a href="#does-it-reach-the-centralized-model" id="toc-does-it-reach-the-centralized-model" class="nav-link" data-scroll-target="#does-it-reach-the-centralized-model">Does it reach the centralized model?</a>
+  <ul class="collapse">
+  <li><a href="#iterations-are-not-communication" id="toc-iterations-are-not-communication" class="nav-link" data-scroll-target="#iterations-are-not-communication">Iterations are not communication</a></li>
+  <li><a href="#how-good-are-the-predictions-on-the-way" id="toc-how-good-are-the-predictions-on-the-way" class="nav-link" data-scroll-target="#how-good-are-the-predictions-on-the-way">How good are the predictions on the way?</a></li>
+  </ul></li>
+  <li><a href="#what-the-experiments-show" id="toc-what-the-experiments-show" class="nav-link" data-scroll-target="#what-the-experiments-show">What the experiments show</a>
+  <ul class="collapse">
+  <li><a href="#collaboration-pays-when-the-nodes-differ" id="toc-collaboration-pays-when-the-nodes-differ" class="nav-link" data-scroll-target="#collaboration-pays-when-the-nodes-differ">Collaboration pays when the nodes differ</a></li>
+  <li><a href="#the-penalty-matters-more-than-the-variant" id="toc-the-penalty-matters-more-than-the-variant" class="nav-link" data-scroll-target="#the-penalty-matters-more-than-the-variant">The penalty matters more than the variant</a></li>
+  <li><a href="#the-shape-of-the-network" id="toc-the-shape-of-the-network" class="nav-link" data-scroll-target="#the-shape-of-the-network">The shape of the network</a></li>
+  </ul></li>
+  <li><a href="#what-the-theory-promises-and-what-it-does-not" id="toc-what-the-theory-promises-and-what-it-does-not" class="nav-link" data-scroll-target="#what-the-theory-promises-and-what-it-does-not">What the theory promises, and what it does not</a></li>
+  <li><a href="#what-i-take-from-this" id="toc-what-i-take-from-this" class="nav-link" data-scroll-target="#what-i-take-from-this">What I take from this</a></li>
+  <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Decentralized ADMM: train one model without sharing data</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">research</div>
+    <div class="quarto-category">optimization</div>
+    <div class="quarto-category">distributed learning</div>
+    <div class="quarto-category">NumPy</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours: consensus ADMM step by step, experiments on two real datasets, and what the convergence theory does and does not promise.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 7, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Eight hospitals want a model that tells malignant tumours from benign ones. Each has its own patients. Together they would have enough data for a good model, but patient records cannot leave a hospital. There is also no trusted server in the middle. Each hospital can only talk to a few partner hospitals.</p>
+<p>Can they still end up with the model they would get if all the data were in one place?</p>
+<p>They can. This post is about one family of algorithms that does it, called ADMM. Together with Sonja Rabrenović and Dunja Tomašević, I studied a paper by Ma and Giannakis (<a href="#references">2020</a>) on how to make ADMM faster by putting weights on the links of the network. Then we built the method as a tested NumPy package and ran it on real data. The code is in <a href="https://github.com/jovanailin/decentralized-consensus-admm">this repository</a>.</p>
+<section id="the-setting" class="level2">
+<h2 class="anchored" data-anchor-id="the-setting">The setting</h2>
+<p>There are <span class="math inline">\(N\)</span> parties. I will call them <strong>nodes</strong>. Node <span class="math inline">\(i\)</span> has its own data and its own loss function <span class="math inline">\(f_i(w)\)</span>, which says how badly a model with coefficients <span class="math inline">\(w\)</span> fits that data. The model everyone wants minimises the sum of all the losses:</p>
+<p><span class="math display">\[
+\min_{w} \; F(w) = \sum_{i=1}^{N} f_i(w)
+\]</span></p>
+<p>If the data were pooled, this would be an ordinary fitting problem. I call its solution <span class="math inline">\(w^\star\)</span>, the <strong>centralized</strong> solution. It is the target.</p>
+<p>The rules of the game are:</p>
+<ul>
+<li>Node <span class="math inline">\(i\)</span> knows only its own <span class="math inline">\(f_i\)</span>.</li>
+<li>The nodes form a graph. A node can send messages only to its neighbours in the graph.</li>
+<li>A message is a vector as long as the model. Never a row of data.</li>
+</ul>
+<p>I used two scenarios, both with public data.</p>
+<p><strong>Housing agencies.</strong> The California housing data has 20,640 neighbourhoods with 8 features each, and the target is the median house value. I cut California into 10 regions by location. Each region is an agency that holds only its own neighbourhoods and talks to the 3 nearest agencies. They fit one ridge regression.</p>
+<p><strong>Hospitals.</strong> The breast cancer Wisconsin data has 569 tumours with 30 features. I dealt the training rows to 8 hospitals so that their case mix differs a lot. Two hospitals have no malignant case at all. One has 30 malignant cases and a single benign one. The hospitals form two groups of four with one link between the groups. They fit one logistic regression.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="scenarios.png" class="img-fluid figure-img" alt="A map of California with ten nodes joined by eighteen links, and a graph of eight hospitals in two groups of four joined by one link, each with a small bar showing its number of malignant and benign cases."></p>
+<figcaption>Left: the ten housing agencies and their links, over the neighbourhoods each one holds. Right: the eight hospitals, with the number of malignant (orange) and benign (blue) training cases in each.</figcaption>
+</figure>
+</div>
+<p>In both scenarios the data are <strong>non-IID</strong>: the nodes do not hold random samples of the same population. This is the case that matters. A hospital with only benign cases cannot train a classifier on its own at all.</p>
+</section>
+<section id="the-obvious-idea-and-its-flaw" class="level2">
+<h2 class="anchored" data-anchor-id="the-obvious-idea-and-its-flaw">The obvious idea and its flaw</h2>
+<p>The simplest method is decentralized gradient descent (DGD). In every step a node does two things. It averages its model with the models of its neighbours. Then it takes a gradient step on its own loss.</p>
+<p><span class="math display">\[
+x_i \leftarrow \sum_{j} M_{ij}\, x_j - a \, \nabla f_i(x_i)
+\]</span></p>
+<p>Here <span class="math inline">\(x_i\)</span> is the model of node <span class="math inline">\(i\)</span>, <span class="math inline">\(M_{ij}\)</span> are averaging weights and <span class="math inline">\(a\)</span> is the step size.</p>
+<p>DGD is cheap. It also does not arrive. Look at what happens at the right answer. If every node held <span class="math inline">\(w^\star\)</span>, the averaging would change nothing. But the local gradient <span class="math inline">\(\nabla f_i(w^\star)\)</span> is not zero. Only the <em>sum</em> of the gradients is zero. So each node steps away from <span class="math inline">\(w^\star\)</span> towards its own favourite model, and the averaging pulls it back. The nodes settle at a compromise near <span class="math inline">\(w^\star\)</span>, not at it. The more the nodes differ, the further away they settle.</p>
+<p>A smaller step size shrinks this error and makes the method slower. We need something that remembers.</p>
+</section>
+<section id="admm-step-by-step" class="level2">
+<h2 class="anchored" data-anchor-id="admm-step-by-step">ADMM, step by step</h2>
+<p>ADMM stands for alternating direction method of multipliers. I will build it up in four steps.</p>
+<section id="step-1-give-everyone-a-copy" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-give-everyone-a-copy">Step 1: give everyone a copy</h3>
+<p>Each node gets its own copy <span class="math inline">\(x_i\)</span> of the model. We add the condition that all copies are equal. For a network, we write this condition link by link: for every link between <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> there is a helper variable <span class="math inline">\(z_{ij}\)</span>, and both ends must match it.</p>
+<p><span class="math display">\[
+\min \; \sum_{i=1}^{N} f_i(x_i) \qquad \text{subject to} \qquad x_i = z_{ij}, \;\; x_j = z_{ij} \;\; \text{for every link } \{i, j\}
+\]</span></p>
+<p>If the graph is connected, the only way to satisfy all the conditions is for all copies to be equal. So this problem has the same solution as the original one. But now each loss has its own variable, and the nodes are tied together only by simple equalities. In matrix form these equalities read <span class="math inline">\(Ax = Bz\)</span>.</p>
+</section>
+<section id="step-2-put-a-price-on-disagreement" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-put-a-price-on-disagreement">Step 2: put a price on disagreement</h3>
+<p>A constrained problem is turned into an unconstrained one with a <strong>Lagrangian</strong>. Every constraint gets a multiplier <span class="math inline">\(\nu\)</span>, which acts as a price for violating it. ADMM uses the <em>augmented</em> Lagrangian, which also adds a quadratic penalty:</p>
+<p><span class="math display">\[
+L_\rho(x, z, \nu) = \sum_i f_i(x_i) + \nu^\top (Ax - Bz) + \frac{\rho}{2} \lVert Ax - Bz \rVert^2
+\]</span></p>
+<p>The number <span class="math inline">\(\rho &gt; 0\)</span> is the <strong>penalty parameter</strong>. At any point where the constraints hold, the two extra terms are zero. So they do not change the solution. They only make disagreement expensive on the way there.</p>
+</section>
+<section id="step-3-alternate" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-alternate">Step 3: alternate</h3>
+<p>ADMM repeats three moves:</p>
+<ol type="1">
+<li>Minimise <span class="math inline">\(L_\rho\)</span> over the models <span class="math inline">\(x\)</span>, with <span class="math inline">\(z\)</span> and <span class="math inline">\(\nu\)</span> fixed. This splits into one small problem per node.</li>
+<li>Minimise <span class="math inline">\(L_\rho\)</span> over the helpers <span class="math inline">\(z\)</span>. This turns out to be an average: <span class="math inline">\(z_{ij}\)</span> becomes the mean of <span class="math inline">\(x_i\)</span> and <span class="math inline">\(x_j\)</span>.</li>
+<li>Raise the prices where the constraints are still violated: <span class="math inline">\(\nu \leftarrow \nu + \rho\,(Ax - Bz)\)</span>.</li>
+</ol>
+</section>
+<section id="step-4-what-one-node-does" class="level3">
+<h3 class="anchored" data-anchor-id="step-4-what-one-node-does">Step 4: what one node does</h3>
+<p>After some algebra the helpers and the prices can be removed from the bookkeeping. Each node keeps just two vectors: its model <span class="math inline">\(x_i\)</span> and one <strong>dual vector</strong> <span class="math inline">\(y_i\)</span>. With <span class="math inline">\(d_i\)</span> the number of neighbours of node <span class="math inline">\(i\)</span>, and <span class="math inline">\(v_i\)</span> the sum of the averages it shares with them, one iteration is:</p>
+<p><span class="math display">\[
+\begin{aligned}
+y_i &amp;\leftarrow y_i + \rho \, (d_i x_i - v_i) \\
+x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVert^2 + w^\top (y_i - \rho\, v_i)
+\end{aligned}
+\]</span></p>
+<p>Read the first line. The quantity <span class="math inline">\(d_i x_i - v_i\)</span> is how far node <span class="math inline">\(i\)</span> is from its neighbours. The dual vector adds this up over time. It stops changing only when the node agrees with everyone around it.</p>
+<p>Read the second line. The node minimises its own loss, plus a term that pulls it towards its neighbours, plus a correction <span class="math inline">\(y_i\)</span>. For ridge regression this is one small linear system. For logistic regression it is a few Newton steps.</p>
+<p>This is the memory that DGD lacks. At the end, all copies are equal and <span class="math inline">\(\nabla f_i(x_i) + y_i = 0\)</span>. The dual vector exactly cancels the local gradient, so the node no longer wants to walk away. And because the <span class="math inline">\(y_i\)</span> start at zero and their sum never changes, the gradients sum to zero at the common point. That point is <span class="math inline">\(w^\star\)</span>.</p>
+<p>A toy example shows it working. Four nodes on a line hold the numbers 1, 5, 2 and 8. Each wants to be close to its own number. The sum of their losses is smallest at the mean, 4.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="four_nodes.png" class="img-fluid figure-img" alt="A path of four nodes holding 1, 5, 2 and 8, and four curves that start at zero and converge to 4 within about fifteen iterations."></p>
+<figcaption>Four nodes on a path. Each one starts at 0 and talks only to its neighbours. All four end at the mean of the numbers they hold.</figcaption>
+</figure>
+</div>
+<p>In code, one iteration for ridge regression is short:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> (W.T <span class="op">@</span> x) <span class="op">/</span> e[:, <span class="va">None</span>]              <span class="co"># every group averages its members</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>v <span class="op">=</span> W <span class="op">@</span> z                               <span class="co"># every node adds up the averages of its groups</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> y <span class="op">+</span> rho <span class="op">*</span> (d[:, <span class="va">None</span>] <span class="op">*</span> x <span class="op">-</span> v)      <span class="co"># dual step</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(N):                      <span class="co"># local solves</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    lhs <span class="op">=</span> X[i].T <span class="op">@</span> X[i] <span class="op">/</span> n <span class="op">+</span> (mu <span class="op">/</span> N <span class="op">+</span> rho <span class="op">*</span> d[i]) <span class="op">*</span> np.eye(p)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    x[i] <span class="op">=</span> np.linalg.solve(lhs, X[i].T <span class="op">@</span> t[i] <span class="op">/</span> n <span class="op">-</span> y[i] <span class="op">+</span> rho <span class="op">*</span> v[i])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Only <code>z</code> and <code>v</code> need communication. The data <code>X[i]</code> and targets <code>t[i]</code> stay where they are.</p>
+</section>
+</section>
+<section id="three-ways-to-group-the-nodes" class="level2">
+<h2 class="anchored" data-anchor-id="three-ways-to-group-the-nodes">Three ways to group the nodes</h2>
+<p>The link-by-link version above is called <strong>DADMM</strong>, decentralized ADMM. It is the standard method. There are other ways to write “all copies are equal”.</p>
+<ul>
+<li><strong>One big group.</strong> All nodes match one global average. This is centralized ADMM (CADMM). It is fast, and it needs a server that everyone can reach, which we assumed we do not have. I use it as a reference only.</li>
+<li><strong>One group per neighbourhood.</strong> Each node forms a group with all its neighbours, and the whole group must agree. This is hybrid ADMM (<strong>HADMM</strong>). Information spreads faster, because a node hears about its neighbours’ neighbours in one iteration.</li>
+</ul>
+<p>The paper we studied adds one more idea. Not all links are equally important. Give every constraint a positive weight. Weights do not change the solution, because a constraint multiplied by a number is the same constraint. But they change how fast ADMM moves. This is <strong>WHADMM</strong>, weighted hybrid ADMM.</p>
+<p>How to choose the weights? The speed of ADMM depends on a matrix called the Laplacian of the network, which measures disagreement. Specifically it depends on the ratio of its largest to its smallest nonzero eigenvalue, its <strong>condition number</strong>. A network with a bottleneck has a bad condition number. WHADMM picks the weights that make a closely related condition number as small as possible. In numerical linear algebra this trick is called <strong>preconditioning</strong>. On a graph made of two clusters joined by a short bridge, the weights lower the condition number of the Laplacian from 16.4 to 7.9. They do it by putting most of the weight on the bridge.</p>
+</section>
+<section id="does-it-reach-the-centralized-model" class="level2">
+<h2 class="anchored" data-anchor-id="does-it-reach-the-centralized-model">Does it reach the centralized model?</h2>
+<p>Yes. Here are the housing agencies.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="convergence_ridge.png" class="img-fluid figure-img" alt="Three log-scale panels. DGD and EXTRA flatten out or fall slowly. The ADMM variants fall in straight lines to below one in a million."></p>
+<figcaption>Ridge regression across ten housing agencies. Left: error of the local models against iterations. Middle: the same runs against communication rounds. Right: how much the nodes disagree with each other.</figcaption>
+</figure>
+</div>
+<p>The error is the distance of the local models from <span class="math inline">\(w^\star\)</span>, relative to the size of <span class="math inline">\(w^\star\)</span>. Every method got its best setting from a grid, so nobody is handicapped by a bad parameter.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Iterations to error <span class="math inline">\(10^{-6}\)</span></th>
+<th>Communication rounds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DGD</td>
+<td>never (stops at 4%)</td>
+<td>never</td>
+</tr>
+<tr class="even">
+<td>EXTRA</td>
+<td>2,086</td>
+<td>2,086</td>
+</tr>
+<tr class="odd">
+<td>DADMM</td>
+<td>367</td>
+<td>367</td>
+</tr>
+<tr class="even">
+<td>HADMM</td>
+<td>215</td>
+<td>430</td>
+</tr>
+<tr class="odd">
+<td>WHADMM</td>
+<td>152</td>
+<td>304</td>
+</tr>
+</tbody>
+</table>
+<p>DGD stalls at an error of 4%, as predicted. EXTRA is a corrected version of DGD that does converge to <span class="math inline">\(w^\star\)</span>, but it needs about six times more communication than ADMM here. The housing problem is badly conditioned, and a gradient step cannot fix that. The small linear system that each ADMM node solves can.</p>
+<p>The hospitals tell the same story: 207 rounds for DADMM, 198 for WHADMM, about 4,000 for EXTRA. All eight hospitals end with the centralized classifier, which has a test accuracy of 97.7%. That includes the two hospitals that have never seen a malignant case.</p>
+<p>I also ran the lasso, where an extra penalty sets some coefficients exactly to zero. With 44 features, the centralized lasso keeps 24. After ADMM, every single node keeps the same 24.</p>
+<section id="iterations-are-not-communication" class="level3">
+<h3 class="anchored" data-anchor-id="iterations-are-not-communication">Iterations are not communication</h3>
+<p>The table has a detail I did not expect. HADMM and WHADMM need fewer iterations than DADMM. But one of their iterations costs <strong>two</strong> rounds of messages. A node first collects its neighbours’ models to compute the group average. Then it sends that average back. DADMM needs one round.</p>
+<p>Counted in rounds, plain HADMM is <em>slower</em> than DADMM on every problem I tried. WHADMM, with its weights, wins on ridge regression by 17% and on the hospitals by 4%. On the lasso it loses by 16%.</p>
+<p>So the answer to “which variant is best” depends on what is expensive. If local computation is the bottleneck, the hybrid methods win clearly. If messages are the bottleneck, the margin is small and can go either way.</p>
+</section>
+<section id="how-good-are-the-predictions-on-the-way" class="level3">
+<h3 class="anchored" data-anchor-id="how-good-are-the-predictions-on-the-way">How good are the predictions on the way?</h3>
+<p>Parameters accurate to six digits are more than anyone needs. What matters is the prediction error. The next figure shows the test error of the <strong>worst</strong> node after a given number of rounds.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="predictive.png" class="img-fluid figure-img" alt="Three panels. The ADMM curves reach the centralized line within about fifty rounds. DGD approaches it slowly."></p>
+<figcaption>Test error of the worst node’s model against communication rounds, for ridge regression, logistic regression and the lasso. Dotted line: the centralized model. Dash-dotted line: the average node training alone.</figcaption>
+</figure>
+</div>
+<p>After 50 rounds, every agency in the ADMM runs predicts house values within 0.003 RMSE of the centralized model (0.710 against 0.707). An agency training alone has an RMSE of 0.881 on average, and 1.209 in the worst case.</p>
+</section>
+</section>
+<section id="what-the-experiments-show" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-experiments-show">What the experiments show</h2>
+<section id="collaboration-pays-when-the-nodes-differ" class="level3">
+<h3 class="anchored" data-anchor-id="collaboration-pays-when-the-nodes-differ">Collaboration pays when the nodes differ</h3>
+<p>I repeated the housing experiment with three ways of splitting the same data: at random (IID), by region, and sorted by house value so that one agency holds only the cheapest neighbourhoods.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="heterogeneity.png" class="img-fluid figure-img" alt="Six bar charts. The DGD error grows with the skew of the split. The ADMM rounds stay about the same. Nodes alone get worse with the skew while the shared model does not change."></p>
+<figcaption>Top: housing. Bottom: hospitals. Left: the error where DGD gets stuck. Middle: rounds ADMM needs. Right: test error of nodes alone against the shared model.</figcaption>
+</figure>
+</div>
+<p>Two things stand out.</p>
+<p>ADMM does not care much. DADMM needs between 363 and 405 rounds for all three splits, and it always reaches <span class="math inline">\(w^\star\)</span>. The error of DGD grows with the skew.</p>
+<p>The value of collaborating depends entirely on the split. With a random split, each agency has 1,651 rows for 8 coefficients. That is plenty. An agency alone is as good as the shared model (0.699 against 0.707). Split by region, working alone costs a lot. And in the most skewed hospital split, one hospital alone reaches 65.5% accuracy while the shared model has 97.7%.</p>
+</section>
+<section id="the-penalty-matters-more-than-the-variant" class="level3">
+<h3 class="anchored" data-anchor-id="the-penalty-matters-more-than-the-variant">The penalty matters more than the variant</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="rho_sweep.png" class="img-fluid figure-img" alt="Two log-log panels with V-shaped curves for DADMM, HADMM and WHADMM. Each curve has a sharp minimum at a different penalty value."></p>
+<figcaption>Rounds needed to reach an error of one in a million, as a function of the penalty parameter.</figcaption>
+</figure>
+</div>
+<p>Each curve is a sharp V. If <span class="math inline">\(\rho\)</span> is ten times too large or too small, the method needs about ten times more communication. That is a much bigger effect than the choice between the three variants. The best value is also different for each method and each problem. Papers that compare ADMM variants at one shared <span class="math inline">\(\rho\)</span> are mostly measuring how well that <span class="math inline">\(\rho\)</span> suits each of them.</p>
+</section>
+<section id="the-shape-of-the-network" class="level3">
+<h3 class="anchored" data-anchor-id="the-shape-of-the-network">The shape of the network</h3>
+<p>I ran the same problem on eight graphs with 16 nodes each.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="topology.png" class="img-fluid figure-img" alt="Eight small graph drawings from a path to a complete graph, a scatter plot and a grouped bar chart of the rounds each method needs."></p>
+<figcaption>Top: the eight graphs. Bottom left: rounds against the connectivity of the graph. Bottom right: the three ADMM variants on each graph.</figcaption>
+</figure>
+</div>
+<p>Better connected graphs need fewer rounds: 684 on a path, 182 on a complete graph for DADMM.</p>
+<p>The weights of WHADMM help where the graph is irregular. On two clusters joined by one link, WHADMM needs 368 rounds and DADMM 600. On a ring, a grid or a complete graph, every link looks like every other. There is nothing for the weights to repair, the second round per iteration is not paid back, and DADMM is cheapest.</p>
+</section>
+</section>
+<section id="what-the-theory-promises-and-what-it-does-not" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-theory-promises-and-what-it-does-not">What the theory promises, and what it does not</h2>
+<p>The convergence result behind all this, from Ma, Li and Giannakis (<a href="#references">2019</a>), says the following. Suppose every local loss is strongly convex (curved at least as much as <span class="math inline">\(\alpha\)</span>) and smooth (curved at most as much as <span class="math inline">\(\beta\)</span>). Then the error of ADMM shrinks by a constant factor in every iteration, and that factor is at most</p>
+<p><span class="math display">\[
+\frac{\sqrt{\kappa}}{\sqrt{\kappa} + 1}, \qquad
+\kappa = \frac{\beta}{\alpha} \cdot \frac{d_{\max}\, \lambda_{\max}(L)}{\lambda_{\min}(L)^2}
+\]</span></p>
+<p>for the best choice of <span class="math inline">\(\rho\)</span>. Here <span class="math inline">\(L\)</span> is the Laplacian of the network, <span class="math inline">\(\lambda_{\max}\)</span> and <span class="math inline">\(\lambda_{\min}\)</span> are its largest and smallest nonzero eigenvalues, and <span class="math inline">\(d_{\max}\)</span> is the largest degree. A factor of 0.5 means the error halves every iteration. A factor of 0.999 means it barely moves.</p>
+<p>The formula separates two things. The ratio <span class="math inline">\(\beta / \alpha\)</span> describes the data, and the network cannot change it. The rest describes the network, and the weights can change it.</p>
+<p>For ridge regression I could check this precisely. The iteration is linear, so its true factor is the largest eigenvalue of a matrix that I can write down. That gives three numbers to compare: the bound from the theorem, the exact factor, and the slope I measure on the error curve.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="rate_theory.png" class="img-fluid figure-img" alt="Two panels of convergence factor against the penalty parameter. The dashed bound curves lie above the solid exact curves everywhere. The circles sit on the solid curves."></p>
+<figcaption>Solid: the exact factor. Dashed: the theoretical bound. Circles: the factor measured from runs. Lower is faster.</figcaption>
+</figure>
+</div>
+<p><strong>What holds.</strong> The exact factor is never above the bound, for any method or any <span class="math inline">\(\rho\)</span>. The measured slopes sit on the exact curves. When the whole network is one group, the bound is almost exactly attained: 0.5655 promised, 0.5642 achieved. The bound also ranks the methods in the right order.</p>
+<p><strong>What does not.</strong> For the decentralized methods on real data the bound is very loose. For DADMM on the housing problem it promises a factor of 0.9990. The method achieves 0.9710. That sounds close. It is not: it is the difference between 2,300 iterations per digit of accuracy and 78. The reason is <span class="math inline">\(\alpha\)</span>. A single region’s data barely determine some directions of the model, so the smallest local curvature is tiny and the bound gives up.</p>
+<p>The theorem also assumes things that real networks do not offer. I tested three of them.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="robustness.png" class="img-fluid figure-img" alt="Three panels. Convergence continues after a link is lost. Rounds grow as links fail more often, and WHADMM diverges beyond a failure probability of 0.3. With noise the ADMM error first falls and then rises again."></p>
+<figcaption>Left: one link fails for good at iteration 60. Middle: every link is down with some probability in each iteration. Right: every message arrives with noise.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>A link dies.</strong> Nothing breaks. The methods slow down a little and reach the same answer.</li>
+<li><strong>Links fail at random.</strong> DADMM and HADMM still converge even when every link is down half of the time. They need one rule: a node that hears from nobody in an iteration must keep its model as it is. Without that rule DADMM blows up. WHADMM diverges once links fail 40% of the time. Its weights were tuned for the intact network. When the heavy links are missing, what remains is too weak to hold a node in place. The method that is fastest on a healthy network is the most fragile on a sick one.</li>
+<li><strong>Messages are noisy.</strong> This is the bad one. ADMM first converges, then slowly drifts away again. The memory that makes ADMM exact is also its weakness: the dual vectors add up everything they receive, including the noise. DGD has no memory, so it keeps its usual small error and never gets worse.</li>
+</ul>
+<p>The lasso is outside the theory as well, because its loss is not strongly convex. It converged in my runs. That is an observation, not a guarantee.</p>
+</section>
+<section id="what-i-take-from-this" class="level2">
+<h2 class="anchored" data-anchor-id="what-i-take-from-this">What I take from this</h2>
+<ol type="1">
+<li><strong>Sharing parameters is enough to get the centralized model.</strong> On three problems and every split I tried, all nodes ended with the model they would have got from the pooled data.</li>
+<li><strong>Count messages, not iterations.</strong> A method that needs half the iterations and twice the messages per iteration has not saved any communication.</li>
+<li><strong>Tune the penalty before comparing variants.</strong> A factor of ten in <span class="math inline">\(\rho\)</span> costs a factor of ten in communication.</li>
+<li><strong>Weights help where the network is uneven.</strong> On regular graphs, plain DADMM is hard to beat.</li>
+<li><strong>A bound is not a prediction.</strong> The theorem was right everywhere and off by a factor of 30 in speed.</li>
+<li><strong>Not sharing data is not the same as privacy.</strong> Model parameters can still leak information about the data behind them. Real deployments add protection on top, and nothing here does.</li>
+</ol>
+</section>
+<section id="the-code" class="level2">
+<h2 class="anchored" data-anchor-id="the-code">The code</h2>
+<p>The <a href="https://github.com/jovanailin/decentralized-consensus-admm">repository</a> has the package, 201 tests, a walkthrough notebook and all the result tables. Running a method takes a few lines:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> consensus_admm <span class="im">import</span> graphs, partition, ridge_problem, run_admm</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> consensus_admm.data <span class="im">import</span> load_california</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> load_california()</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>parts <span class="op">=</span> partition.iid(data.n_train, <span class="dv">8</span>)        <span class="co"># which rows each node holds</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>problem <span class="op">=</span> ridge_problem(data.X_train, data.y_train, parts, l2<span class="op">=</span><span class="fl">1e-2</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>run <span class="op">=</span> run_admm(<span class="st">"WHADMM"</span>, problem, graphs.ring(<span class="dv">8</span>), rho<span class="op">=</span><span class="fl">0.03</span>, n_iter<span class="op">=</span><span class="dv">300</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(run.rounds_to(<span class="fl">1e-6</span>))                    <span class="co"># 334</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>M. Ma and G. B. Giannakis (2020). Preconditioning ADMM for fast decentralized optimization. <em>Proc. IEEE ICASSP</em>, 3142-3146.</li>
+<li>M. Ma, B. Li and G. B. Giannakis (2019). Tight linear convergence rate of ADMM for decentralized optimization. <a href="https://arxiv.org/abs/1905.10456">arXiv:1905.10456</a>.</li>
+<li>S. Boyd, N. Parikh, E. Chu, B. Peleato and J. Eckstein (2011). Distributed optimization and statistical learning via the alternating direction method of multipliers. <em>Foundations and Trends in Machine Learning</em>, 3(1), 1-122.</li>
+<li>W. Shi, Q. Ling, G. Wu and W. Yin (2015). EXTRA: an exact first-order algorithm for decentralized consensus optimization. <em>SIAM Journal on Optimization</em>, 25(2), 944-966.</li>
+<li>Data: California housing (Pace and Barry, 1997, from StatLib) and Breast Cancer Wisconsin (Diagnostic) (Wolberg et al., UCI Machine Learning Repository, CC BY 4.0), both loaded with scikit-learn.</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jovanailin\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

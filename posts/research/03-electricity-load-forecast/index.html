@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-07">
+<meta name="description" content="Five years of Serbia’s electricity consumption as a time series: what kind of series it is, why the stationarity tests shrug, and which model family forecasts it best. Calendar regression with ARIMA errors matches the system operator one day ahead, and a week ahead the weather decides.">
+
+<title>Electricity load forecasting with ARIMA and GARCH – Jovana Ilin</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../../">
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-351285e4f36a746a233153dc098ffc69.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-17f392c82082e2a55e165ddc303e9f1f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-351285e4f36a746a233153dc098ffc69.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../../styles.css">
+<meta property="og:title" content="Electricity load forecasting with ARIMA and GARCH – Jovana Ilin">
+<meta property="og:description" content="Five years of Serbia’s electricity consumption as a time series: what kind of series it is, why the stationarity tests shrug, and which model family forecasts it best. Calendar regression with ARIMA errors matches the system operator one day ahead, and a week ahead the weather decides.">
+<meta property="og:image" content="https://jovanailin.github.io/posts/research/03-electricity-load-forecast/thumbnail.png">
+<meta property="og:site_name" content="Jovana Ilin">
+<meta property="og:image:height" content="420">
+<meta property="og:image:width" content="1050">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">Jovana Ilin</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../../learn.html"> 
+<span class="menu-text">First steps</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../industry.html"> 
+<span class="menu-text">Industry</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../research.html"> 
+<span class="menu-text">Research</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#the-data" id="toc-the-data" class="nav-link active" data-scroll-target="#the-data">The data</a>
+  <ul class="collapse">
+  <li><a href="#two-errors-in-the-source" id="toc-two-errors-in-the-source" class="nav-link" data-scroll-target="#two-errors-in-the-source">Two errors in the source</a></li>
+  </ul></li>
+  <li><a href="#what-kind-of-series-is-it" id="toc-what-kind-of-series-is-it" class="nav-link" data-scroll-target="#what-kind-of-series-is-it">What kind of series is it?</a></li>
+  <li><a href="#is-it-stationary" id="toc-is-it-stationary" class="nav-link" data-scroll-target="#is-it-stationary">Is it stationary?</a>
+  <ul class="collapse">
+  <li><a href="#making-it-stationary" id="toc-making-it-stationary" class="nav-link" data-scroll-target="#making-it-stationary">Making it stationary</a></li>
+  </ul></li>
+  <li><a href="#the-models" id="toc-the-models" class="nav-link" data-scroll-target="#the-models">The models</a></li>
+  <li><a href="#a-fair-comparison" id="toc-a-fair-comparison" class="nav-link" data-scroll-target="#a-fair-comparison">A fair comparison</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
+  <ul class="collapse">
+  <li><a href="#what-the-weather-is-worth" id="toc-what-the-weather-is-worth" class="nav-link" data-scroll-target="#what-the-weather-is-worth">What the weather is worth</a></li>
+  <li><a href="#where-it-fails" id="toc-where-it-fails" class="nav-link" data-scroll-target="#where-it-fails">Where it fails</a></li>
+  </ul></li>
+  <li><a href="#how-sure-is-the-forecast" id="toc-how-sure-is-the-forecast" class="nav-link" data-scroll-target="#how-sure-is-the-forecast">How sure is the forecast?</a></li>
+  <li><a href="#what-i-would-tell-a-student-starting-a-project-like-this" id="toc-what-i-would-tell-a-student-starting-a-project-like-this" class="nav-link" data-scroll-target="#what-i-would-tell-a-student-starting-a-project-like-this">What I would tell a student starting a project like this</a></li>
+  <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Electricity load forecasting with ARIMA and GARCH</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">research</div>
+    <div class="quarto-category">time series</div>
+    <div class="quarto-category">forecasting</div>
+    <div class="quarto-category">ARIMA</div>
+    <div class="quarto-category">GARCH</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Five years of Serbia’s electricity consumption as a time series: what kind of series it is, why the stationarity tests shrug, and which model family forecasts it best. Calendar regression with ARIMA errors matches the system operator one day ahead, and a week ahead the weather decides.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 7, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Every country’s power system needs to know, a day ahead, how much electricity people will use. Too little planned generation means expensive imports. Too much means paying plants to stand by.</p>
+<p>Sonja Rabrenović, Boris Jovanović and I took the public record of Serbia’s electricity consumption and asked three questions:</p>
+<ol type="1">
+<li>What kind of series is it?</li>
+<li>Is it stationary, and if not, what makes it so?</li>
+<li>Which family of models forecasts it best, from one day to one week ahead?</li>
+</ol>
+<p>The models are the classical ones: AR, MA, ARIMA, seasonal ARIMA, exponential smoothing, regression with ARMA errors, and ARCH and GARCH for the variance. I wrote them from scratch with NumPy and checked them against <code>statsmodels</code> and <code>arch</code>. Gradient boosting is there as a machine-learning comparison. The code is in <a href="https://github.com/jovanailin/electricity-load-time-series">this repository</a>, and <a href="../../../posts/research/06-arima-from-scratch/index.html">a separate post</a> shows how ARIMA is written.</p>
+<section id="the-data" class="level2">
+<h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<p>The load comes from <a href="https://doi.org/10.25832/time_series/2020-10-06">Open Power System Data</a>, which republishes what transmission system operators report to the ENTSO-E Transparency Platform. For Serbia there are two hourly columns in megawatts: the actual load, and the day-ahead forecast of the system operator itself. The second column is a gift. It means my models can be compared with the forecast of the people who do this for a living.</p>
+<p>I use 1 April 2015 to 30 September 2020: 48,239 hours. Fifteen of them were missing and are interpolated. The models work with the daily mean, 2,009 days. I added the daily mean temperature of Belgrade, Novi Sad and Niš from <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="series.png" class="img-fluid figure-img" alt="Two line charts over five and a half years. The load peaks every winter near 6,000 MW and bottoms every summer near 3,800 MW. Temperature is its mirror image."></p>
+<figcaption>Daily mean load (top) and temperature (bottom). The orange line is the mean over a year.</figcaption>
+</figure>
+</div>
+<section id="two-errors-in-the-source" class="level3">
+<h3 class="anchored" data-anchor-id="two-errors-in-the-source">Two errors in the source</h3>
+<p>Before any model, I looked at the hourly data, and two things were wrong.</p>
+<p><strong>A doubled hour.</strong> On the last Sunday of October the clocks go back, and the hour from 2 to 3 at night happens twice. In 2015, 2016, 2017 and 2018 both of those hours show about 7,500 MW, next to 3,700 MW before and after. The sum of the two hours was written into each of them.</p>
+<p><strong>Shifted days.</strong> The load normally falls by about 300 MW between 23:00 and midnight. On eight midnights it jumps by 640 to 970 MW more than that. They come in four pairs, one jump down and one back up: a single day in May 2015, nine days in December 2018, one day in February 2020 and one in March 2020. Real consumption does not step at midnight and step back at another midnight. Between the two jumps the reported total is off by a constant.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="cleaning.png" class="img-fluid figure-img" alt="Two line charts. On the left a single spike to 7,500 MW in the night, removed in the corrected line. On the right the source line drops by about 850 MW for nine days while the corrected line follows the operator's forecast."></p>
+<figcaption>Left: the repeated hour in October 2016. Right: nine shifted days in December 2018, with the operator’s forecast as a witness.</figcaption>
+</figure>
+</div>
+<p>I halved the doubled hours and moved each shifted block by the mean size of its two jumps. Neither rule looks at the operator’s forecast, so that forecast can check them. On the 16 corrected days the source differs from the operator’s forecast by 13.4% on average. The corrected values differ by 2.0%, which is the operator’s normal error.</p>
+<p>Had I skipped this step, nine days in the middle of my test period would have been 15% too low, and every model would have been punished for forecasting them correctly.</p>
+</section>
+</section>
+<section id="what-kind-of-series-is-it" class="level2">
+<h2 class="anchored" data-anchor-id="what-kind-of-series-is-it">What kind of series is it?</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="seasonality.png" class="img-fluid figure-img" alt="A bar chart of weekdays with Sunday 5.4% below the weekly mean, a bar chart of months with January highest, and a scatter plot of load against temperature shaped like a tilted V with its lowest point near 18 degrees."></p>
+<figcaption>Left: load relative to the mean of its week. Middle: mean load by month. Right: load against temperature.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>No trend.</strong> The yearly means of 2016 to 2019 lie within 2.3% of each other.</li>
+<li><strong>A yearly cycle.</strong> January needs 49% more electricity than June.</li>
+<li><strong>A weekly cycle.</strong> Tuesday to Friday are 1.3% to 2.1% above the mean of their week. Saturday is 1.7% below and Sunday 5.4%.</li>
+<li><strong>Holidays.</strong> A public holiday on a weekday lowers the load by about 8%.</li>
+</ul>
+<p>The right panel explains the yearly cycle. Below about 16 °C, every degree of cold adds 114 MW, because many homes in Serbia heat with electricity. Above about 20 °C, every degree of heat adds 16 MW for cooling. In between, the load does not care about the weather. Temperature, the weekday and holidays together explain 92% of the variance of the daily load.</p>
+<p>When I split the series into components, the yearly one carries 89% of the variance, the weekly one 2.6% and the remainder 7%.</p>
+</section>
+<section id="is-it-stationary" class="level2">
+<h2 class="anchored" data-anchor-id="is-it-stationary">Is it stationary?</h2>
+<p>A series is stationary when its mean, its variance and its autocorrelations do not change over time. AR and MA models assume it. The autocorrelation function,</p>
+<p><span class="math display">\[\hat\rho_k = \frac{\sum_{t=k+1}^{T} (y_t - \bar y)(y_{t-k} - \bar y)}{\sum_{t=1}^{T} (y_t - \bar y)^2},\]</span></p>
+<p>says no at first sight: it is 0.97 at lag 1 and still 0.87 two weeks back.</p>
+<p>The formal tests were a surprise. I used two with opposite null hypotheses:</p>
+<ul>
+<li><strong>ADF.</strong> <span class="math inline">\(H_0\)</span>: the series has a unit root (it wanders like a random walk). The statistic is the <span class="math inline">\(t\)</span>-ratio of <span class="math inline">\(\gamma\)</span> in <span class="math inline">\(\Delta y_t = \gamma y_{t-1} + \sum_{i} \delta_i \Delta y_{t-i} + c + e_t\)</span>.</li>
+<li><strong>KPSS.</strong> <span class="math inline">\(H_0\)</span>: the series is stationary around a constant level.</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>ADF statistic</th>
+<th>5% critical value</th>
+<th>KPSS statistic</th>
+<th>5% critical value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Load</td>
+<td>-2.82</td>
+<td>-2.86</td>
+<td>0.115</td>
+<td>0.463</td>
+</tr>
+<tr class="even">
+<td>First difference</td>
+<td>-10.08</td>
+<td>-2.86</td>
+<td>0.031</td>
+<td>0.463</td>
+</tr>
+</tbody>
+</table>
+<p>For the load, <strong>neither test rejects</strong>. ADF cannot rule out a unit root. KPSS cannot rule out stationarity. Read together, the series is both.</p>
+<p>The explanation is that the tests answer a question this series does not pose. They are built to tell a random walk from a series that returns to one fixed mean. The load does neither. Its mean follows a fixed path through the year. To check that this alone can confuse the tests, I simulated 200 series of the same length: a cosine with a period of one year plus stationary noise, with no unit root anywhere. ADF rejected the unit root in none of them, and KPSS rejected stationarity in none.</p>
+<p>So the honest answer is: <strong>not stationary, because the mean depends on the time of the year and on the weekday</strong>. The tests on the level do not show it. The autocorrelations and the temperature chart do.</p>
+<section id="making-it-stationary" class="level3">
+<h3 class="anchored" data-anchor-id="making-it-stationary">Making it stationary</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="stationarity_steps.png" class="img-fluid figure-img" alt="Four autocorrelation plots: the level decays slowly from 0.97; after one difference spikes of 0.5 remain at multiples of 7; after a seasonal difference a single spike of -0.52 at lag 7; after removing weekday means nothing remains at lag 7."></p>
+<figcaption>The autocorrelation function after each step. The orange bars are the multiples of 7.</figcaption>
+</figure>
+</div>
+<p><strong>One difference</strong>, <span class="math inline">\(y_t - y_{t-1}\)</span>, removes the slow yearly movement. The standard deviation falls from 724 to 174 MW. What remains is the week: autocorrelations of 0.5 at lags 7, 14, 21.</p>
+<p><strong>The week</strong> can be removed in two ways, and they are not equally good.</p>
+<ul>
+<li>A <em>seasonal difference</em>, <span class="math inline">\(y_t - y_{t-7}\)</span> on top of the first one. The spikes at 14 and 21 vanish, but lag 7 turns to -0.52 and the standard deviation does not fall at all.</li>
+<li><em>Subtracting the mean change of each weekday</em>. The standard deviation falls to 121 MW and nothing is left at lag 7.</li>
+</ul>
+<p>The -0.52 has a simple reading. If the daily changes are a fixed weekly pattern plus noise, <span class="math inline">\(d_t = s_t + e_t\)</span>, then <span class="math inline">\(d_t - d_{t-7} = e_t - e_{t-7}\)</span>: the pattern is gone, the noise is doubled, and the autocorrelation at lag 7 is exactly -0.5. The weekly pattern of the load is close to fixed. Describing it with a few numbers is cheaper than differencing it away.</p>
+<p><strong>A log transformation</strong> is the usual remedy when the spread grows with the level, and here it does (the monthly standard deviation correlates with the monthly mean at 0.50). But on the validation year the same model made the same error on both scales, so I stayed in megawatts.</p>
+</section>
+</section>
+<section id="the-models" class="level2">
+<h2 class="anchored" data-anchor-id="the-models">The models</h2>
+<p><strong>Baselines.</strong> The <em>naive</em> forecast repeats yesterday. The <em>seasonal naive</em> forecast repeats the same weekday of last week. A model that cannot beat both is not worth having.</p>
+<p><strong>ARIMA.</strong> With the backshift operator <span class="math inline">\(B y_t = y_{t-1}\)</span> and white noise <span class="math inline">\(a_t\)</span>, the seasonal ARIMA<span class="math inline">\((p,d,q)(P,D,Q)_7\)</span> model is</p>
+<p><span class="math display">\[\phi(B)\,\Phi(B^7)\,(1 - B)^d (1 - B^7)^D\, y_t = \theta(B)\,\Theta(B^7)\, a_t\]</span></p>
+<p>AR, MA and ARMA are the special cases without differences. I estimate them by minimising the sum of squared one-step errors.</p>
+<p><strong>Regression with ARMA errors.</strong> This is the second route from the last section, written as a model:</p>
+<p><span class="math display">\[y_t = x_t^\top \beta + n_t, \qquad \phi(B)\,(1 - B)\, n_t = \theta(B)\, a_t\]</span></p>
+<p>The regressors <span class="math inline">\(x_t\)</span> are six weekday indicators, a holiday indicator and one for the day after a holiday. A second version adds heating degrees <span class="math inline">\(\max(16 - T_t, 0)\)</span> and cooling degrees <span class="math inline">\(\max(T_t - 20, 0)\)</span>, for the day and the day before.</p>
+<p><strong>Exponential smoothing.</strong> A level <span class="math inline">\(l_t\)</span> and seven weekday states <span class="math inline">\(s_t\)</span>, each corrected by a share of the last error <span class="math inline">\(e_t\)</span>: <span class="math inline">\(l_t = l_{t-1} + \alpha e_t\)</span> and <span class="math inline">\(s_t = s_{t-7} + \gamma e_t\)</span>.</p>
+<p><strong>Gradient boosting.</strong> One scikit-learn model per horizon, on the changes of the last 28 days and the calendar of the target day.</p>
+<p><strong>The benchmark.</strong> The system operator’s own day-ahead forecast.</p>
+</section>
+<section id="a-fair-comparison" class="level2">
+<h2 class="anchored" data-anchor-id="a-fair-comparison">A fair comparison</h2>
+<p>Three rules.</p>
+<p><strong>Rolling origin.</strong> From every day of the test period, each model sees the data up to that day and forecasts the next seven. Then the origin moves one day forward. Coefficients are re-estimated every 28 days. This gives 725 forecasts per model and horizon, each made without knowing the future.</p>
+<p><strong>Three periods.</strong> The first two and a half years are for training. The year from October 2017 is for validation: I chose the model orders and the temperature thresholds there. The last two years, October 2018 to September 2020, are the test. I ran it once.</p>
+<p><strong>No future temperature.</strong> The calendar of next Tuesday is known today. Its temperature is not. A model that is handed the actual temperature of the day it forecasts is cheating, and many published comparisons do exactly that. I ran the temperature model both ways: with the last observed temperature carried forward, which is honest, and with the actual temperature of the target day, which shows what a perfect weather forecast would be worth.</p>
+<p>The error measure is the MAPE, the mean of <span class="math inline">\(|y_t - \hat y_t| / y_t\)</span> in percent.</p>
+</section>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<table class="caption-top table">
+<caption>Rolling-origin forecasts over the test period, October 2018 to September 2020. The row in italics uses information that is not available in advance.</caption>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>MAPE, 1 day ahead</th>
+<th>MAPE, 7 days ahead</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Seasonal naive (same day last week)</td>
+<td>4.93%</td>
+<td>4.90%</td>
+</tr>
+<tr class="even">
+<td>Naive (yesterday)</td>
+<td>3.18%</td>
+<td>4.90%</td>
+</tr>
+<tr class="odd">
+<td>ARIMA(1,1,1)</td>
+<td>3.09%</td>
+<td>4.95%</td>
+</tr>
+<tr class="even">
+<td>ARIMA(0,1,14)</td>
+<td>2.49%</td>
+<td>4.66%</td>
+</tr>
+<tr class="odd">
+<td>AR(14)</td>
+<td>2.33%</td>
+<td>4.68%</td>
+</tr>
+<tr class="even">
+<td>ARIMA(14,1,0)</td>
+<td>2.20%</td>
+<td>4.68%</td>
+</tr>
+<tr class="odd">
+<td>Exponential smoothing</td>
+<td>2.06%</td>
+<td>4.90%</td>
+</tr>
+<tr class="even">
+<td>SARIMA(0,1,1)(0,1,1)<span class="math inline">\(_7\)</span></td>
+<td>1.94%</td>
+<td>5.11%</td>
+</tr>
+<tr class="odd">
+<td>SARIMA(1,0,1)(0,1,1)<span class="math inline">\(_7\)</span></td>
+<td>1.92%</td>
+<td>4.92%</td>
+</tr>
+<tr class="even">
+<td>Gradient boosting, lags and calendar</td>
+<td>1.84%</td>
+<td>4.63%</td>
+</tr>
+<tr class="odd">
+<td><strong>Calendar regression + ARIMA(1,1,1) errors</strong></td>
+<td><strong>1.81%</strong></td>
+<td>4.68%</td>
+</tr>
+<tr class="even">
+<td>System operator</td>
+<td>1.77%</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>Regression, last temperature carried forward</td>
+<td>1.66%</td>
+<td>4.51%</td>
+</tr>
+<tr class="even">
+<td><em>Regression, actual temperature of the target day</em></td>
+<td><em>1.25%</em></td>
+<td><em>2.19%</em></td>
+</tr>
+</tbody>
+</table>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="mape_by_horizon.png" class="img-fluid figure-img" alt="Line chart of MAPE against days ahead for seven models. All models without future temperature rise from about 2% at one day to about 4.5 to 5% at seven days. The model with observed temperature stays near 2%."></p>
+<figcaption>Error by horizon. The cross is the system operator’s day-ahead forecast.</figcaption>
+</figure>
+</div>
+<p><strong>One day ahead</strong>, the order is clear.</p>
+<ul>
+<li>A plain ARIMA(1,1,1) is no better than repeating yesterday. It has no way to describe the week.</li>
+<li>Long AR and MA models reach the week by brute force, with 14 coefficients, and get to 2.2% to 2.5%.</li>
+<li>Seasonal ARIMA does better with two coefficients: 1.94%.</li>
+<li>The calendar regression with ARIMA errors is the best model that uses only the past and the calendar: 1.81%. The difference from seasonal ARIMA is significant (Diebold-Mariano test, <span class="math inline">\(p = 0.0009\)</span>).</li>
+<li>Gradient boosting with the same information lands in the same place, 1.84% (<span class="math inline">\(p = 0.11\)</span>).</li>
+<li>The system operator is at 1.77%. The difference from my regression is noise (<span class="math inline">\(p = 0.63\)</span>).</li>
+</ul>
+<p>I did not expect a ten-coefficient model to tie with the operator. But look at what it is made of: weekdays, holidays and yesterday’s load. That is most of what there is to know one day ahead.</p>
+<p><strong>A week ahead</strong>, every model without future temperature is between 4.5% and 5.1%. None beats “same day last week”. At that distance the level of the load is decided by the weather of that week, and no model of the past knows it. With the actual temperature the error stays at 2.2%.</p>
+<section id="what-the-weather-is-worth" class="level3">
+<h3 class="anchored" data-anchor-id="what-the-weather-is-worth">What the weather is worth</h3>
+<p>The last three rows of the table are the same model with three amounts of weather information. Without temperature: 1.81%. With yesterday’s temperature assumed for tomorrow: 1.66%. With tomorrow’s actual temperature: 1.25%.</p>
+<p>A real weather forecast sits between the last two. So the honest summary is that weather could take my one-day error from 1.8% to somewhere between 1.3% and 1.7%. The operator has weather forecasts and is at 1.77%, which suggests that the published operator forecast is not the best that can be done with them.</p>
+<p>The coefficients of the temperature model are easy to read. A Sunday is 243 MW below a Monday. A public holiday is 302 MW below a normal day, and the day after is still 107 MW low. One degree of cold adds 35 MW on the same day and 23 MW on the next: buildings take more than a day to cool down.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="forecast_example.png" class="img-fluid figure-img" alt="Three panels with a 14-day forecast and its interval. Seasonal ARIMA misses the holiday dips. The calendar regression follows them. With observed temperature the forecast follows the actual values closely and the interval is narrow."></p>
+<figcaption>Three forecasts made on 21 April 2019 for two weeks that contain Easter and 1 May.</figcaption>
+</figure>
+</div>
+</section>
+<section id="where-it-fails" class="level3">
+<h3 class="anchored" data-anchor-id="where-it-fails">Where it fails</h3>
+<p>On public holidays the regression is off by 3.5%, twice its error on working days. One coefficient for all holidays is too coarse: Easter is not the first of May. The operator does better there (2.8%).</p>
+<p>In the spring of 2020, during the state of emergency, the model’s error rose to 2.4% while the operator’s stayed at 1.8%. A model of past regularities cannot know about a curfew.</p>
+</section>
+</section>
+<section id="how-sure-is-the-forecast" class="level2">
+<h2 class="anchored" data-anchor-id="how-sure-is-the-forecast">How sure is the forecast?</h2>
+<p>A forecast needs an interval. The standard one assumes that the error has the same variance every day. It does not: the one-day errors of the regression have a standard deviation of 148 MW in January and 71 MW in September.</p>
+<p>ARCH and GARCH models describe a variance that depends on the recent past. In GARCH(1,1),</p>
+<p><span class="math display">\[a_t = \sigma_t \varepsilon_t, \qquad \sigma_t^2 = \omega + \alpha\, a_{t-1}^2 + \beta\, \sigma_{t-1}^2,\]</span></p>
+<p>a large error yesterday raises today’s variance, and <span class="math inline">\(\alpha + \beta\)</span> says how long the effect lasts.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="arch_effect.png" class="img-fluid figure-img" alt="An autocorrelation plot with a single bar of 0.22 at lag 1, and a bar chart of error standard deviation by month, highest in January and lowest in September."></p>
+<figcaption>Left: the autocorrelation of the squared errors. Right: their standard deviation by month.</figcaption>
+</figure>
+</div>
+<p>Engle’s test for ARCH effects rejects a constant variance clearly (<span class="math inline">\(p = 5 \times 10^{-8}\)</span>). My GARCH(1,1), fitted by maximum likelihood, gives <span class="math inline">\(\alpha = 0.27\)</span> and <span class="math inline">\(\beta = 0.56\)</span>, the same as the <code>arch</code> package to three decimals. A shock to the variance has a half-life of 3.7 days.</p>
+<p>But a variance that is high all winter also makes squared errors correlate, with no GARCH involved. So I divided each error by the standard deviation of its calendar month and fitted again. The persistence <span class="math inline">\(\alpha + \beta\)</span> fell from 0.83 to 0.52, and the half-life from 3.7 days to one. Most of what GARCH had found was the season.</p>
+<p>Then the test that matters: which variance model gives better intervals on days it has not seen?</p>
+<table class="caption-top table">
+<caption>One-day-ahead intervals over the test period. Winter is November to March. The interval score is the width of the interval plus a penalty for every miss, so lower is better.</caption>
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variance model</th>
+<th>Coverage of the 95% interval</th>
+<th>In winter</th>
+<th>In summer</th>
+<th>Interval score</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Constant</td>
+<td>94.4%</td>
+<td>91.7%</td>
+<td>96.3%</td>
+<td>554</td>
+</tr>
+<tr class="even">
+<td>GARCH(1,1)</td>
+<td>94.1%</td>
+<td>92.4%</td>
+<td>95.3%</td>
+<td>555</td>
+</tr>
+<tr class="odd">
+<td>One standard deviation per month</td>
+<td>95.2%</td>
+<td>96.4%</td>
+<td>94.4%</td>
+<td>543</td>
+</tr>
+<tr class="even">
+<td>Per month, times GARCH(1,1)</td>
+<td>94.7%</td>
+<td>95.4%</td>
+<td>94.2%</td>
+<td>546</td>
+</tr>
+</tbody>
+</table>
+<p>The constant variance looks fine overall and is wrong in both seasons: too narrow in winter, too wide in summer. GARCH alone does not fix it, because it reacts to yesterday and the season is slow. A standard deviation for each month gives the best intervals. Adding GARCH on top does not help.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="intervals.png" class="img-fluid figure-img" alt="Two charts of forecast errors over two years. The top band is flat at plus and minus 220 MW. The bottom band widens in winter to about 300 MW and narrows in summer to about 130 MW."></p>
+<figcaption>One-day-ahead errors over the test period with a constant 95% band (top) and a band that follows the month and the last error (bottom).</figcaption>
+</figure>
+</div>
+<p>A strongly significant test, a model that fits, and no gain out of sample. The significant effect was real, but the simple explanation, the season, had already used it up.</p>
+</section>
+<section id="what-i-would-tell-a-student-starting-a-project-like-this" class="level2">
+<h2 class="anchored" data-anchor-id="what-i-would-tell-a-student-starting-a-project-like-this">What I would tell a student starting a project like this</h2>
+<ol type="1">
+<li><strong>Look at the raw data at the finest resolution you have.</strong> Both errors in the source were invisible in the daily series and obvious in the hourly one.</li>
+<li><strong>Do not let a unit-root test decide.</strong> ADF and KPSS both failed to reject on a series that is plainly not stationary. Plot the autocorrelations and think about where the pattern comes from.</li>
+<li><strong>Ask whether a season is fixed before you difference it.</strong> An autocorrelation near -0.5 at the seasonal lag after differencing, or a seasonal MA coefficient near -1, means it was. Then a few fixed effects do better.</li>
+<li><strong>Decide what the model is allowed to know.</strong> With the actual temperature my error is 1.25%. Without it, 1.81%. Both numbers are correct, and only one is a forecast.</li>
+<li><strong>Keep a naive baseline at every horizon.</strong> At seven days none of my models without weather beat “same day last week”. Without the baseline I would not have noticed.</li>
+<li><strong>Judge a variance model by its intervals, not by its test.</strong> The ARCH test was significant, and twelve monthly standard deviations still beat GARCH.</li>
+</ol>
+</section>
+<section id="the-code" class="level2">
+<h2 class="anchored" data-anchor-id="the-code">The code</h2>
+<p>The package, 175 tests and a walkthrough notebook with every number and figure of this post are in the <a href="https://github.com/jovanailin/electricity-load-time-series">repository</a>. <code>python -m loadts.download</code> fetches the data and <code>python -m loadts.experiment</code> reruns the comparison.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jovanailin\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
