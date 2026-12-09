@@ -403,8 +403,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>When I first solved this problem, I did what most beginners do: I cleaned the data, tried five models and kept the one with the lowest error. Later I went back, changed nothing about the model, and cut the error by more than 20%. The whole gain came from one idea about the data.</p>
-<p>That idea was better feature engineering: for every number about a club, I added two features that my first solution was missing.</p>
+<p>When I first solved this problem, I did what most beginners do: I cleaned the data, tried five models on the existing columns (at first glance, the dataset seemed quite rich in terms of features, and nothing new came to mind) and kept the one with the lowest error. Later I went back, changed nothing about the model, and cut the error by more than 20%. The whole gain came from one idea about the data.</p>
+<p>That idea was better feature engineering. I added two features for every number about a club, and my first solution was missing them.</p>
 <p>This post walks through that idea step by step. You need basic Python and pandas. The full code is in <a href="https://github.com/jovanailin/data_science_nordeus_challenge">this repository</a>.</p>
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
@@ -420,7 +420,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Given what we know about a club before the season starts, predict where it will finish in its league. 1 is the champion, 14 is last.</p>
 </blockquote>
 <p>Predictions are scored with <strong>mean absolute error (MAE)</strong>: the average distance between the predicted and the true rank. An MAE of 2 means “off by two places on average”.</p>
-<div id="b75869da" class="cell" data-execution_count="1">
+<div id="18578b76" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -591,26 +591,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>Each row is one club. Next to the two ids, 17 columns describe it: how good the squad is (<code>avg_stars_top_11_players</code>), how active the manager has been, how much they train and spend. The last column, <code>league_rank</code>, is what we want to predict. Scroll the table sideways to see them all.</p>
+<p>Each row is one club. Besides ids, another 17 columns describe it: how good the squad is (<code>avg_stars_top_11_players</code>), how active the manager has been, how much they train and spend. The last column, <code>league_rank</code>, is what we want to predict. Scroll the table sideways to see them all.</p>
+<p>My first mistake was treating the target column as if it were at the row level. But it isn’t. I’ll discuss that a bit later, but for now, let’s see what kind of results we get with the baseline models.</p>
 </section>
 <section id="step-1-set-a-baseline-before-you-train-anything" class="level2">
 <h2 class="anchored" data-anchor-id="step-1-set-a-baseline-before-you-train-anything">Step 1: set a baseline before you train anything</h2>
-<p>A baseline is the simplest prediction you can think of. It tells you what “good” means for this problem. Without one, an MAE of 2.4 doesn’t mean anything.</p>
-<p><strong>Baseline 1: know nothing.</strong> If we always answer “7.5”, the middle of the table, how wrong are we?</p>
-<div id="cbb34264" class="cell" data-execution_count="2">
+<p>A baseline is the simplest prediction you can think of. It tells you what “good” means for this problem. More precisely, it provides the model with a basis for comparison, so that it knows what it needs to outperform. If a model cannot beat the baseline model, then that model is not good.</p>
+<p><strong>Baseline 1: mean.</strong> If we always answer “7.5”, the mean of the table, how wrong are we?</p>
+<div id="fe55cbd2" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> df[<span class="st">"league_rank"</span>]</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mae <span class="op">=</span> <span class="kw">lambda</span> pred: (y <span class="op">-</span> pred).<span class="bu">abs</span>().mean()</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Always predict the middle: MAE </span><span class="sc">{</span>mae(<span class="fl">7.5</span>)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Always predict the mean: MAE </span><span class="sc">{</span>mae(<span class="fl">7.5</span>)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>Always predict the middle: MAE 3.50</code></pre>
+<pre><code>Always predict the mean: MAE 3.50</code></pre>
 </div>
 </div>
-<p><strong>Baseline 2: one sensible rule.</strong> Better squads should finish higher. So let’s sort each league by squad stars and call the best squad 1st, the next one 2nd, and so on. No machine learning, two lines of pandas:</p>
-<div id="6faa4bfb" class="cell" data-execution_count="3">
+<p><strong>Baseline 2: sorted table.</strong> Better squads should finish higher. So let’s sort each league by squad stars and call the best squad 1st, the next one 2nd, and so on. No machine learning.</p>
+<div id="9ca8661b" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>stars <span class="op">=</span> df.groupby(<span class="st">"league_id"</span>)[<span class="st">"avg_stars_top_11_players"</span>]</span>
@@ -628,8 +629,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="step-2-the-obvious-model">Step 2: the obvious model</h2>
 <p>Now the standard approach: give a model all the numbers about a club and let it learn the rank. I use gradient boosting (LightGBM), which is a strong default for tables like this.</p>
 <p>One detail matters a lot here: <strong>how we test the model</strong>. We hide part of the data, train on the rest, and measure the error on the hidden part. With this data we must hide <em>whole leagues</em>, not random clubs.</p>
-<p>Why? Every league contains each rank from 1 to 14 exactly once, so the clubs of one league are not independent of each other. If we split clubs at random, some clubs of a league end up in training and their rivals in the hidden part. The model can then learn something about that league from the rivals it has already seen, and the test score comes out better than it should. In real use the model predicts a new season, where it has seen none of the leagues finish. The test should look the same: whole leagues hidden. <code>GroupKFold</code> does exactly that. It keeps each league either entirely in training or entirely in the hidden part.</p>
-<div id="17133324" class="cell" data-execution_count="4">
+<p>Ok, but why?</p>
+<p>Every league contains each rank from 1 to 14 exactly once, so the clubs of one league are not independent of each other. If we split clubs at random, some clubs of a league end up in training and their rivals in the hidden part. This now means that we have a data leakage problem. The model can then learn something about that league from the rivals it has already seen, and the test score comes out better than it should. In real use the model predicts a new season, where it has seen none of the leagues finish. The test should look the same: whole leagues hidden. <code>GroupKFold</code> does exactly that. It keeps each league either entirely in training or entirely in the test.</p>
+<div id="816b1183" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> lightgbm <span class="im">as</span> lgb</span>
@@ -661,12 +663,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <pre><code>Gradient boosting, raw features: MAE 2.34</code></pre>
 </div>
 </div>
-<p>We have used all the columns and a strong model, and we have matched a one-line rule. My original solution, a random forest, did slightly worse than the one-liner. Something is missing, and it is not a better model.</p>
+<p>We have used all the columns and a strong model, and we barely beat the baseline model—by just 0.01 (2.34 against 2.35)—which is nowhere near enough. My original solution, a random forest, did slightly worse than that. Something is missing, and it is not a better model.</p>
 </section>
 <section id="step-3-look-at-what-the-model-sees" class="level2">
 <h2 class="anchored" data-anchor-id="step-3-look-at-what-the-model-sees">Step 3: look at what the model sees</h2>
 <p>Take all clubs whose squad is rated about 5 stars. They are equally good on paper. Where do they finish?</p>
-<div id="1b06b85b" class="cell" data-execution_count="5">
+<div id="02daf29a" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>five_star <span class="op">=</span> df[df[<span class="st">"avg_stars_top_11_players"</span>].between(<span class="fl">4.9</span>, <span class="fl">5.1</span>)]</span>
@@ -689,8 +691,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </div>
-<p>Everywhere. More often near the top, but a 5-star squad wins some leagues and comes last in others.</p>
-<p>The reason is simple once you see it: <strong>rank is not a property of a club. It is a property of a club compared with its 13 rivals.</strong> A 5-star squad in a league of 4-star squads is the favourite. The same squad among 6-star squads is fighting relegation.</p>
+<p>The answer is everywhere. More often near the top, but a 5-star squad wins some leagues and comes last in others.</p>
+<p>The reason is simple once you see it: <strong>rank is not a property of a club. It is a property of a club compared with its 13 rivals.</strong> A 5-star squad is the best in a 4-star league, but the worst in a 6-star league.</p>
 <p>Our model gets one row at a time. It sees “5 stars” and has no way of knowing who else is in the league. We asked it a question about competition and hid the competition.</p>
 </section>
 <section id="step-4-show-the-model-the-competition" class="level2">
@@ -700,7 +702,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>the <strong>z-score inside the league</strong>: how far above or below the league average the club is, measured in standard deviations</li>
 <li>the <strong>position inside the league</strong>: 1 for the highest value in the league, 14 for the lowest</li>
 </ul>
-<div id="538e58b4" class="cell" data-execution_count="6">
+<div id="9d4ae4ab" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> add_league_context(X, league):</span>
@@ -723,7 +725,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <p>Same model, same settings, same data. The error drops from 2.34 to 1.84 places.</p>
 <p>Here is why. The left chart is what the model saw before, the right one is what it sees now:</p>
-<div id="d92315c2" class="cell" data-execution_count="7">
+<div id="b4c87e4e" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 14 equally sized groups of clubs, from fewest stars to most</span></span>
@@ -758,7 +760,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-scoreboard" class="level2">
 <h2 class="anchored" data-anchor-id="the-scoreboard">The scoreboard</h2>
-<div id="e65c6f7f" class="cell" data-execution_count="8">
+<div id="74ac9863" class="cell" data-execution_count="8">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -780,7 +782,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="one-surprise-the-logical-answer-scores-worse" class="level2">
 <h2 class="anchored" data-anchor-id="one-surprise-the-logical-answer-scores-worse">One surprise: the “logical” answer scores worse</h2>
 <p>A real league table has each rank exactly once. So shouldn’t we sort our predictions inside every league and hand out 1 to 14?</p>
-<div id="75e1a700" class="cell" data-execution_count="9">
+<div id="b8f27185" class="cell" data-execution_count="9">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>as_table <span class="op">=</span> pred_rel.groupby(df[<span class="st">"league_id"</span>]).rank(method<span class="op">=</span><span class="st">"first"</span>)</span>
