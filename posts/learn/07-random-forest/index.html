@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="A decision tree asks yes-or-no questions. A random forest grows a hundred slightly different trees and averages their answers. Both written with NumPy, checked against scikit-learn, and used to tell premium diamond cuts from the rest.">
+<meta name="description" content="A decision tree asks yes-or-no questions. A random forest grows a hundred different trees and averages their answers. In this post, the algorithms are written by hand and tested against scikit-learn, for learning purposes.">
 
 <title>Decision tree and random forest from scratch in Python – Jovana Ilin</title>
 <style>
@@ -148,11 +148,11 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Decision tree and random forest from scratch in Python – Jovana Ilin">
-<meta property="og:description" content="A decision tree asks yes-or-no questions. A random forest grows a hundred slightly different trees and averages their answers. Both written with NumPy, checked against scikit-learn, and used to tell premium diamond cuts from the rest.">
-<meta property="og:image" content="https://jovanailin.github.io/posts/learn/07-random-forest/thumbnail.png">
+<meta property="og:description" content="A decision tree asks yes-or-no questions. A random forest grows a hundred different trees and averages their answers. In this post, the algorithms are written by hand and tested against scikit-learn, for learning purposes.">
+<meta property="og:image" content="https://jovanailin.github.io/posts/learn/07-random-forest/diamond-round-brilliant.jpg">
 <meta property="og:site_name" content="Jovana Ilin">
-<meta property="og:image:height" content="420">
-<meta property="og:image:width" content="1050">
+<meta property="og:image:height" content="1352">
+<meta property="og:image:width" content="1372">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -404,7 +404,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    A decision tree asks yes-or-no questions. A random forest grows a hundred slightly different trees and averages their answers. Both written with NumPy, checked against scikit-learn, and used to tell premium diamond cuts from the rest.
+    A decision tree asks yes-or-no questions. A random forest grows a hundred different trees and averages their answers. In this post, the algorithms are written by hand and tested against scikit-learn, for learning purposes.
   </div>
 </div>
 
@@ -441,14 +441,20 @@ window.Quarto = {
 </div>
 </div>
 <p>You will probably never write a random forest by hand at work. A library does it, and now AI writes the code that calls the library. That is the reason to know what happens inside: you have to notice when the result is wrong and know which knob to turn.</p>
-<p>This one comes from a course project in Pattern Recognition and Machine Learning that I did with Sonja Rabrenović. We compared classical methods on 54,000 diamonds, all written from scratch, and the random forest was the extension beyond the baselines.</p>
+<p>This one comes from a course project in Pattern Recognition and Machine Learning that I did with Sonja Rabrenović. We compared classical methods on 54,000 diamonds, all written from scratch, and then we extended the project with random forest.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="diamond-round-brilliant.jpg" class="img-fluid figure-img" alt="A round brilliant cut diamond on a black background, its facets reflecting white, pink and orange light."></p>
+<figcaption>A round brilliant cut diamond. The cut grade in the data describes how well a stone like this one is cut. The photo is not from the dataset. Photo: <a href="https://commons.wikimedia.org/wiki/File:Diamond_%28GeoDIL_number_-_2711%29.jpg">Darla Sondrol</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>, via Wikimedia Commons.</figcaption>
+</figure>
+</div>
 <section id="the-problem" class="level2">
 <h2 class="anchored" data-anchor-id="the-problem">The problem</h2>
 <p>Every diamond in the data has a cut grade: Fair, Good, Very Good, Premium or Ideal. The question is:</p>
 <blockquote class="blockquote">
 <p>Given a diamond’s size, proportions, color, clarity and price, is its cut premium (Premium or Ideal) or not?</p>
 </blockquote>
-<div id="b36e4841" class="cell" data-execution_count="1">
+<div id="cf1db046" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -484,6 +490,7 @@ features: ['carat', 'depth', 'table', 'color_ord', 'clarity_ord', 'volume', 'log
 </div>
 <p>The 100 dropped rows have impossible measurements, such as a width of 0 or a 2-carat stone that is 58.9 mm wide. About two thirds of the diamonds are premium, so a model that always says “premium” is already right 65.5% of the time. Because of that I also report <strong>macro-F1</strong>, the average of the F1 scores of the two classes. It is only high if both classes are recognised.</p>
 <p>The 47,840 diamonds outside the sample are never used for training or for any choice. They are a second test set, 40 times larger than the first one.</p>
+<p>Why split the data this way? The models here are written from scratch, and the post runs a cross-validation for twelve depths and forests of up to 200 trees. A sample of 6,000 keeps all of that fast. The diamonds left over are then free to be used for measuring. It does not matter that this test set is larger than the training set: the models never learn from it, it only measures them. And a larger test set measures more precisely. With 1,200 rows, one standard error of the accuracy is about 0.011, so two models that are 0.01 apart cannot be told apart. With 47,840 rows it is about 0.002. The large set also shows what goes wrong when the small test set is used to pick a model (mistake 2 below).</p>
 </section>
 <section id="the-idea" class="level2">
 <h2 class="anchored" data-anchor-id="the-idea">The idea</h2>
@@ -514,7 +521,7 @@ features: ['carat', 'depth', 'table', 'color_ord', 'clarity_ord', 'volume', 'log
 </section>
 <section id="the-implementation" class="level2">
 <h2 class="anchored" data-anchor-id="the-implementation">The implementation</h2>
-<p>The split search is the heart of it. For one feature: sort the rows by that feature, then count the classes on the left of every possible cut with a cumulative sum. That gives the Gini impurity of every cut at once, without a loop over thresholds.</p>
+<p>For one feature: sort the rows by that feature, then count the classes on the left of every possible cut with a cumulative sum. That gives the Gini impurity of every cut at once, without a loop over thresholds.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> best_cut(x, y, n_classes):</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Best threshold on one feature: (gain, threshold) or None."""</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="bu">len</span>(y)</span>
@@ -553,7 +560,7 @@ features: ['carat', 'depth', 'table', 'color_ord', 'clarity_ord', 'volume', 'log
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>                left<span class="op">=</span>grow(X[left], y[left], depth <span class="op">+</span> <span class="dv">1</span>),</span>
 <span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>                right<span class="op">=</span>grow(X[<span class="op">~</span>left], y[<span class="op">~</span>left], depth <span class="op">+</span> <span class="dv">1</span>))</span>
 <span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> node</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The package does the same for all candidate features in one array operation and stores the tree in flat arrays, which makes prediction fast. The forest is then a short loop, and the out-of-bag bookkeeping is three lines in it:</p>
+<p>The package does the same for all candidate features in one array operation and stores the tree in flat arrays, which makes prediction fast.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _ <span class="kw">in</span> <span class="bu">range</span>(n_estimators):</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> rng.integers(<span class="dv">0</span>, n, n)                     <span class="co"># bootstrap sample</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    tree <span class="op">=</span> DecisionTreeClassifier(max_features<span class="op">=</span>m).fit(X[rows], y[rows])</span>
@@ -569,7 +576,7 @@ features: ['carat', 'depth', 'table', 'color_ord', 'clarity_ord', 'volume', 'log
 <section id="one-tree" class="level2">
 <h2 class="anchored" data-anchor-id="one-tree">One tree</h2>
 <p>First a single tree, grown to different depths. For each depth I compare the accuracy on the training rows with a 5-fold cross-validation on the training rows: each fifth is predicted by a tree grown on the other four fifths.</p>
-<div id="b3b600bc" class="cell" data-execution_count="2">
+<div id="de33f0db" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>DEPTHS <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="va">None</span>]</span>
@@ -615,7 +622,7 @@ full tree: 703 leaves, train accuracy 1.000, CV accuracy 0.767</code></pre>
 </div>
 <p>The full tree has 703 leaves and gets every training row right, but in cross-validation it is the worst of the deep trees. It has learned the training rows, noise included. The best single tree stops at depth 8.</p>
 <p>What does it ask first?</p>
-<div id="8e908fe1" class="cell" data-execution_count="3">
+<div id="07cf39dd" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> dm.DecisionTreeClassifier(max_depth<span class="op">=</span>best_depth).fit(X_train, y_train)</span>
@@ -648,12 +655,12 @@ full tree: 703 leaves, train accuracy 1.000, CV accuracy 0.767</code></pre>
 </div>
 </div>
 </div>
-<p>The first question is about the depth, and the chart shows why: premium cuts have a depth of about 59 to 63%, the others spread to both sides. That is a window, which a single straight line cannot draw, but a few yes-or-no questions can.</p>
+<p>The first question is about the depth, and the chart shows why: premium cuts have a depth of about 59 to 63%, the others spread to both sides.</p>
 </section>
 <section id="the-forest" class="level2">
 <h2 class="anchored" data-anchor-id="the-forest">The forest</h2>
-<p>Now a forest of 200 trees. Each tree tries 3 random features at every split (<span class="math inline">\(\sqrt{11}\)</span>, rounded down) and grows without a depth limit. The forest stores the bootstrap rows of each tree, so the OOB accuracy can be followed as the trees are added:</p>
-<div id="3f61952e" class="cell" data-execution_count="4">
+<p>Now a forest of 200 trees. Each tree tries 3 random features at every split and grows without a depth limit. The forest stores the bootstrap rows of each tree, so the OOB accuracy can be followed as the trees are added:</p>
+<div id="c20a3f23" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>forest <span class="op">=</span> dm.RandomForestClassifier(<span class="dv">200</span>, max_features<span class="op">=</span><span class="st">"sqrt"</span>, oob_score<span class="op">=</span><span class="va">True</span>,</span>
@@ -695,9 +702,9 @@ OOB accuracy after 1, 10, 50, 200 trees: 0.770, 0.781, 0.830, 0.838</code></pre>
 </div>
 </div>
 </div>
-<p>The bootstrap samples contain 63.2% of the rows, as the formula says. With a handful of trees the forest is worse than one good tree, because each of its trees is an unpruned, overfitted one. From about 25 trees on it is better, and after about 100 the curve is flat.</p>
+<p>The bootstrap samples contain 63.2% of the rows, as the formula says. With a handful of trees the forest is worse than one good tree, because each of its trees is an unpruned, overfitted one. From about 25 trees on it is better, and after about 100 the model achieves satisfactory results.</p>
 <p>How many features to try per split, and how deep to grow, I chose in the repository with the OOB score alone, without the test set: 5 features per split and a depth limit of 20. The scoreboard, on the 47,840 diamonds that played no part in anything:</p>
-<div id="c945c221" class="cell" data-execution_count="5">
+<div id="0b54ff7d" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>forest <span class="op">=</span> dm.RandomForestClassifier(<span class="dv">100</span>, max_features<span class="op">=</span><span class="dv">5</span>, max_depth<span class="op">=</span><span class="dv">20</span>,</span>
@@ -723,12 +730,11 @@ OOB accuracy after 1, 10, 50, 200 trees: 0.770, 0.781, 0.830, 0.838</code></pre>
 <span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Macro-F1 on unseen diamonds"</span>, xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">0.95</span>))</span>
 <span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>ax.spines[[<span class="st">"top"</span>, <span class="st">"right"</span>]].set_visible(<span class="va">False</span>)</span>
 <span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"thumbnail.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(scores.<span class="bu">round</span>(<span class="dv">3</span>).to_string())</span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">forest: OOB accuracy </span><span class="sc">{</span>forest<span class="sc">.</span>oob_score_<span class="sc">:.3f}</span><span class="ss">, "</span></span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"test accuracy </span><span class="sc">{</span>dm<span class="sc">.</span>accuracy(y_test, forest.predict(X_test))<span class="sc">:.3f}</span><span class="ss">, "</span></span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"unseen accuracy </span><span class="sc">{</span>scores<span class="sc">.</span>loc[<span class="st">'Random forest'</span>, <span class="st">'accuracy'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(scores.<span class="bu">round</span>(<span class="dv">3</span>).to_string())</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="ss">forest: OOB accuracy </span><span class="sc">{</span>forest<span class="sc">.</span>oob_score_<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"test accuracy </span><span class="sc">{</span>dm<span class="sc">.</span>accuracy(y_test, forest.predict(X_test))<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"unseen accuracy </span><span class="sc">{</span>scores<span class="sc">.</span>loc[<span class="st">'Random forest'</span>, <span class="st">'accuracy'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>                    accuracy  macro-F1
@@ -753,8 +759,8 @@ forest: OOB accuracy 0.835, test accuracy 0.834, unseen accuracy 0.837</code></p
 </section>
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
-<p>A shallow tree should be identical. A deep one should not always be, and the reason is worth seeing:</p>
-<div id="6d9e5423" class="cell" data-execution_count="6">
+<p>A shallow tree should be identical. A deep one should not always be, and the reason is the following:</p>
+<div id="c2a79e08" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier <span class="im">as</span> SkForest</span>
@@ -795,7 +801,7 @@ forest macro-F1 over 3 seeds: ours 0.807, scikit-learn 0.808</code></pre>
 <section id="what-can-go-wrong" class="level2">
 <h2 class="anchored" data-anchor-id="what-can-go-wrong">What can go wrong</h2>
 <p><strong>1. Reading the training accuracy of a forest.</strong></p>
-<div id="0c5349bc" class="cell" data-execution_count="7">
+<div id="06e8aa9b" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"training accuracy </span><span class="sc">{</span>dm<span class="sc">.</span>accuracy(y_train, forest.predict(X_train))<span class="sc">:.3f}</span><span class="ss">, "</span></span>
@@ -807,7 +813,7 @@ forest macro-F1 over 3 seeds: ours 0.807, scikit-learn 0.808</code></pre>
 </div>
 <p>Each tree has seen about 63% of the training rows, and deep trees remember what they have seen. So the forest’s accuracy on its own training rows says nothing about new data. The OOB accuracy, computed from the trees that did <em>not</em> see each row, does.</p>
 <p><strong>2. Choosing the depth by the test score.</strong> It is tempting to try every depth on the test set and keep the best one:</p>
-<div id="59295f0e" class="cell" data-execution_count="8">
+<div id="64754865" class="cell" data-execution_count="8">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>depth_scores <span class="op">=</span> []</span>
@@ -829,9 +835,9 @@ forest macro-F1 over 3 seeds: ours 0.807, scikit-learn 0.808</code></pre>
 picked by cross-validation: depth 8, test 0.813, unseen 0.819</code></pre>
 </div>
 </div>
-<p>Depth 15 has the best test score, 0.821. On 47,840 new diamonds it reaches 0.803, worse than depth 8, which cross-validation picked without looking at the test set. The test set has 1,200 rows, so one standard error of its accuracy is about 0.011, and the best of twelve noisy scores is biased upwards. Once a test set has been used to choose, it no longer measures anything.</p>
+<p>Depth 15 has the best test score, 0.821. On 47,840 new diamonds it reaches 0.803, worse than depth 8, which cross-validation picked without looking at the test set. The test set has 1,200 rows, so one standard error of its accuracy is about 0.011, and the best of twelve noisy scores is biased upwards.</p>
 <p><strong>3. Reading feature importance as necessity.</strong> The forest can say how much each feature lowered the Gini impurity, summed over all its splits:</p>
-<div id="48e78490" class="cell" data-execution_count="9">
+<div id="e5fed202" class="cell" data-execution_count="9">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>importance <span class="op">=</span> pd.Series(forest.feature_importances_, index<span class="op">=</span>FEATURES)</span>
@@ -854,13 +860,13 @@ price_per_carat    0.078
 macro-F1 on unseen diamonds without depth and table: 0.761 (with them 0.807)</code></pre>
 </div>
 </div>
-<p>Depth is by far the most important feature. Remove depth and table, and the forest loses only part of its score. The depth percentage is <span class="math inline">\(z\)</span> divided by the mean of <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>, and those three columns are still there, so the trees rebuild an approximation of it. Importance tells you what the model used, not what it could not do without. With correlated features the same information can come in through several doors.</p>
+<p>Depth is by far the most important feature. Remove depth and table, and the forest loses only part of its score. The depth percentage is <span class="math inline">\(z\)</span> divided by the mean of <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span>, and those three columns are still there, so the trees rebuild an approximation of it. Importance tells you what the model used, not what it could not do without. With correlated features the same information can come in through different doors.</p>
 </section>
 <section id="what-you-only-learn-by-writing-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
-<p><strong>The split search is the whole algorithm.</strong> Everything else is bookkeeping. Sorting once and counting with a cumulative sum makes every threshold of a feature cost almost nothing, which is why trees are fast.</p>
+<p><strong>The split search is the whole algorithm.</strong> Sorting once and counting with a cumulative sum makes every threshold of a feature cost almost nothing, which is why trees are fast.</p>
 <p><strong>Two correct trees can be different trees.</strong> Ties in small nodes are common, and the tie-breaking rule decides which tree you get. I would never have guessed that from the formulas.</p>
-<p><strong>The randomness is the point.</strong> In the repository the OOB macro-F1 is 0.788 with 1 feature per split, between 0.803 and 0.810 from 2 to 8 features, and 0.795 with all 11. With 1 feature the trees are too random, with all 11 they are too much alike. That is the <span class="math inline">\(\rho\)</span> in the variance formula, measured.</p>
+<p><strong>The randomness is the point.</strong> In the repository the OOB macro-F1 is 0.788 with 1 feature per split, between 0.803 and 0.810 from 2 to 8 features, and 0.795 with all 11. With 1 feature the trees are too random, with all 11 they are too much alike. That is the <span class="math inline">\(\rho\)</span> in the variance formula.</p>
 <p><strong>The validation set is built in.</strong> About a third of the rows are out of bag for every tree. I tuned the forest with the OOB score alone, and it predicted the test accuracy to within 0.001.</p>
 </section>
 <section id="the-code" class="level2">
