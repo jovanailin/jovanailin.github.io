@@ -446,9 +446,9 @@ window.Quarto = {
 <section id="the-maths" class="level2">
 <h2 class="anchored" data-anchor-id="the-maths">The maths</h2>
 <p>There are <span class="math inline">\(n\)</span> training rows <span class="math inline">\(x_i\)</span> with labels <span class="math inline">\(y_i\)</span>. The labels are encoded as <span class="math inline">\(-1\)</span> and <span class="math inline">\(+1\)</span>. That makes the product <span class="math inline">\(y_i \, h(x_i)\)</span> equal to <span class="math inline">\(+1\)</span> when a learner <span class="math inline">\(h\)</span> is right about row <span class="math inline">\(i\)</span> and <span class="math inline">\(-1\)</span> when it is wrong.</p>
-<p>Every row has a weight <span class="math inline">\(w_i\)</span>. The weights start equal, <span class="math inline">\(w_i = 1/n\)</span>, and always sum to 1. In round <span class="math inline">\(t\)</span>:</p>
+<p>Every row has a weight <span class="math inline">\(w_i\)</span>. The weights start equal, with <span class="math inline">\(w_i = 1/n\)</span>, and always sum to 1. In round <span class="math inline">\(t\)</span>:</p>
 <ol type="1">
-<li>Fit a stump <span class="math inline">\(h_t\)</span> that minimises the <strong>weighted error</strong>, the total weight of the rows it gets wrong:</li>
+<li>Fit a stump <span class="math inline">\(h_t\)</span> that minimises the <strong>weighted error</strong>:</li>
 </ol>
 <p><span class="math display">\[
 \varepsilon_t = \sum_{i \,:\, h_t(x_i) \neq y_i} w_i
@@ -461,21 +461,21 @@ window.Quarto = {
 \]</span></p>
 <p>An error of 0.5 (a coin) gives <span class="math inline">\(\alpha_t = 0\)</span>. A smaller error gives a larger vote.</p>
 <ol start="3" type="1">
-<li>Update the weights, then divide them by their sum:</li>
+<li>Update the weights:</li>
 </ol>
 <p><span class="math display">\[
 w_i \leftarrow w_i \, e^{-\alpha_t \, y_i \, h_t(x_i)}
 \]</span></p>
-<p>A wrong row is multiplied by <span class="math inline">\(e^{\alpha_t}\)</span>, a correct row by <span class="math inline">\(e^{-\alpha_t}\)</span>.</p>
+<p>A wrong row is multiplied by <span class="math inline">\(e^{\alpha_t}\)</span>, a correct row by <span class="math inline">\(e^{-\alpha_t}\)</span>, and then all weights are divided by their sum.</p>
 <p>After <span class="math inline">\(T\)</span> rounds the prediction is the sign of the weighted vote:</p>
 <p><span class="math display">\[
 F(x) = \sum_{t=1}^{T} \alpha_t \, h_t(x), \qquad \hat{y} = \operatorname{sign} F(x)
 \]</span></p>
-<p>One property is worth deriving, because it gives you a test. Before normalising, the wrong rows hold <span class="math inline">\(\varepsilon_t e^{\alpha_t} = \sqrt{\varepsilon_t (1 - \varepsilon_t)}\)</span> and the correct rows hold <span class="math inline">\((1 - \varepsilon_t) e^{-\alpha_t} = \sqrt{\varepsilon_t (1 - \varepsilon_t)}\)</span>. The two are equal. So after every update, the rows the last stump got wrong hold <strong>exactly half</strong> of the weight. On the new weights that stump is a coin, and the next one has to find a different split.</p>
+<p>Before normalising, the wrong rows hold <span class="math inline">\(\varepsilon_t e^{\alpha_t} = \sqrt{\varepsilon_t (1 - \varepsilon_t)}\)</span> and the correct rows hold <span class="math inline">\((1 - \varepsilon_t) e^{-\alpha_t} = \sqrt{\varepsilon_t (1 - \varepsilon_t)}\)</span>. The two are equal. So after every update, the rows the last stump got wrong hold <strong>exactly half</strong> of the weight. On the new weights that stump is a coin, and the next one has to find a different split.</p>
 </section>
 <section id="the-implementation" class="level2">
 <h2 class="anchored" data-anchor-id="the-implementation">The implementation</h2>
-<p>The stump is where the weights are used. For one feature: sort the rows, and for every possible cut add up the weight of each class on the left side. A leaf predicts its heavier class, so it gets wrong the weight of its lighter class.</p>
+<p>For one feature: sort the rows, and for every possible cut add up the weight of each class on the left side. A leaf predicts its heavier class, so it gets wrong the weight of its lighter class.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>w_plus <span class="op">=</span> np.where(y <span class="op">==</span> <span class="dv">1</span>, w, <span class="fl">0.0</span>)             <span class="co"># weight of the +1 rows</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>w_minus <span class="op">=</span> np.where(y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>, w, <span class="fl">0.0</span>)           <span class="co"># weight of the -1 rows</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -492,7 +492,7 @@ F(x) = \sum_{t=1}^{T} \alpha_t \, h_t(x), \qquad \hat{y} = \operatorname{sign} F
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>         <span class="op">+</span> np.minimum(right_plus, right_minus))</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> np.argmin(error)</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>threshold <span class="op">=</span> (x_sorted[cuts[k]] <span class="op">+</span> x_sorted[cuts[k] <span class="op">+</span> <span class="dv">1</span>]) <span class="op">/</span> <span class="dv">2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The stump repeats this for every feature and keeps the best cut. The boosting loop is then the formulas above, line by line:</p>
+<p>The stump repeats this for every feature and keeps the best cut.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> np.full(n, <span class="fl">1.0</span> <span class="op">/</span> n)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> np.zeros(n)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -516,7 +516,7 @@ F(x) = \sum_{t=1}^{T} \alpha_t \, h_t(x), \qquad \hat{y} = \operatorname{sign} F
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>prediction <span class="op">=</span> np.where(score <span class="op">&gt;</span> <span class="dv">0</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Now the data. The data has 200 patients, six features (age, sex, blood pressure, cholesterol, sodium <code>Na</code>, potassium <code>K</code>) and a 0/1 target <code>Drug</code>. Text columns are one-hot encoded.</p>
-<div id="102c680b" class="cell" data-execution_count="1">
+<div id="14b8e8bb" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -545,8 +545,7 @@ largest  Na/K in class 0: 14.642</code></pre>
 </div>
 </div>
 <p>This is a small synthetic teaching dataset in which the class is 1 exactly when <code>Na / K</code> is above about 15, so a high accuracy here is not a hard-won result.</p>
-<p>One round by hand, with the stump from the package:</p>
-<div id="ce4adddf" class="cell" data-execution_count="2">
+<div id="ed0e26a9" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>y_signed <span class="op">=</span> np.where(y_train <span class="op">==</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)</span>
@@ -577,7 +576,7 @@ weight on the wrong rows after the update: 0.5000</code></pre>
 </div>
 </div>
 <p>The 18 wrong rows went from 0.00625 to 0.02778 each and now hold 0.5000 of the weight, as derived. The chart shows why this stump cannot do better: the border between the classes is a diagonal, and a stump can only cut parallel to an axis.</p>
-<div id="39777911" class="cell" data-execution_count="3">
+<div id="bf1e77c8" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>i_na, i_k <span class="op">=</span> names.index(<span class="st">"Na"</span>), names.index(<span class="st">"K"</span>)</span>
@@ -608,7 +607,7 @@ weight on the wrong rows after the update: 0.5000</code></pre>
 </div>
 </div>
 <p>The full model repeats that round 50 times:</p>
-<div id="d7b58dcb" class="cell" data-execution_count="4">
+<div id="a1d14c5d" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> AdaBoostClassifier(n_estimators<span class="op">=</span><span class="dv">50</span>).fit(X_train, y_train)</span>
@@ -631,7 +630,7 @@ test accuracy after 1, 10, 50 rounds: 0.875, 0.925, 0.950
 weighted error of stump 1: 0.113, of stump 50: 0.320</code></pre>
 </div>
 </div>
-<div id="1d400193" class="cell" data-execution_count="5">
+<div id="ae48df70" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(train_err) <span class="op">+</span> <span class="dv">1</span>)</span>
@@ -660,7 +659,7 @@ weighted error of stump 1: 0.113, of stump 50: 0.320</code></pre>
 </div>
 </div>
 <p>To see what the vote looks like, I fit the model on <code>Na</code> and <code>K</code> only and colour the plane by the predicted class. One stump is one straight cut. Many stumps voted together build a staircase along the diagonal.</p>
-<div id="e200cc58" class="cell" data-execution_count="6">
+<div id="b7fc1e26" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>two <span class="op">=</span> AdaBoostClassifier(n_estimators<span class="op">=</span><span class="dv">200</span>).fit(X_train[:, [i_k, i_na]], y_train)</span>
@@ -695,8 +694,8 @@ weighted error of stump 1: 0.113, of stump 50: 0.320</code></pre>
 </section>
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
-<p>Two things differ between the formulas above and scikit-learn. Its depth-1 tree picks the split by Gini impurity, not by weighted error, so I added <code>criterion="gini"</code> to my stump. And it uses <span class="math inline">\(\alpha_t = \ln \frac{1 - \varepsilon_t}{\varepsilon_t}\)</span>, twice my value, and multiplies only the wrong rows by <span class="math inline">\(e^{\alpha_t}\)</span>. After normalising the weights are the same, and doubling every vote does not change the sign of the sum.</p>
-<div id="f05040f5" class="cell" data-execution_count="7">
+<p>Two things differ between the formulas above and scikit-learn. Its depth-1 tree picks the split by Gini impurity, so I added <code>criterion="gini"</code>. And it uses <span class="math inline">\(\alpha_t = \ln \frac{1 - \varepsilon_t}{\varepsilon_t}\)</span> and multiplies only the wrong rows by <span class="math inline">\(e^{\alpha_t}\)</span>. After normalising the weights are the same.</p>
+<div id="e63cdc9d" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> AdaBoostClassifier <span class="im">as</span> SkAdaBoost</span>
@@ -728,7 +727,7 @@ test accuracy  mine (error): 0.950   mine (gini): 0.950   scikit-learn: 0.950</c
 <h2 class="anchored" data-anchor-id="what-i-got-wrong-the-first-time">What I got wrong the first time</h2>
 <p><strong>1. The weak learners came from scikit-learn.</strong> My first version called <code>DecisionTreeClassifier(max_depth=1)</code> and <code>GaussianNB</code> and passed them <code>sample_weight</code>. Only the outer loop was mine. Nothing warned me, because it ran and the accuracy was fine. But the part that actually uses the weights, the cumulative sums in the stump above, was hidden in the library. Now a stump of my own matches scikit-learn in 50 of 50 rounds.</p>
 <p><strong>2. I mixed two conventions.</strong> I took <span class="math inline">\(\alpha = \frac{1}{2} \ln \frac{1 - \varepsilon}{\varepsilon}\)</span> from one formulation and the update “multiply the wrong rows by <span class="math inline">\(e^{\alpha}\)</span>” from the other, the one scikit-learn uses, which needs <span class="math inline">\(\alpha\)</span> without the one half. Here is that update on the split a scikit-learn tree picks first:</p>
-<div id="863bf55c" class="cell" data-execution_count="8">
+<div id="64d3ba57" class="cell" data-execution_count="8">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>first <span class="op">=</span> DecisionStump(criterion<span class="op">=</span><span class="st">"gini"</span>).fit(X_train, y_signed, sample_weight<span class="op">=</span>w)</span>
@@ -747,14 +746,14 @@ test accuracy  mine (error): 0.950   mine (gini): 0.950   scikit-learn: 0.950</c
 <pre><code>weight on the wrong rows  first version: 0.269   now: 0.500</code></pre>
 </div>
 </div>
-<p>The wrong rows got 0.269 of the weight instead of 0.500, so every next learner was pushed less than AdaBoost prescribes. Nothing warned me, because the result is still a working ensemble with a reasonable accuracy. Accuracy could not catch this. The test “the wrong rows hold exactly half” catches it in one line, and it now runs after every update in the test suite.</p>
+<p>The wrong rows got 0.269 of the weight instead of 0.500, so every next learner was pushed less than AdaBoost prescribes. Nothing warned me, because the result is still a working ensemble with a reasonable accuracy. Accuracy could not catch this. The test “the wrong rows hold exactly half” catches it, and it now runs after every update in the test suite.</p>
 <p><strong>3. An unseeded random choice.</strong> In every round my first version drew at random whether the weak learner was a stump or a naive Bayes model, with no seed. The notebook printed a test accuracy of 0.925 and I reported it. When I reran the old code with 200 different seeds, the accuracy ranged from 0.90 to 1.00. The 0.925 was one draw. Now the draw is seeded, and the default is stumps only, which is deterministic.</p>
 </section>
 <section id="what-you-only-learn-by-writing-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
 <p><strong>The learners get worse and the ensemble gets better.</strong> The first stump has a weighted error of 0.113, the fiftieth 0.320. Each one is trained on weights that concentrate on the hard rows, so it is closer to a coin. The training error of the ensemble is still 0 from round 16 on.</p>
 <p><strong>The formula for alpha has two edges, and real data reaches them.</strong> If I add <code>Na / K</code> as a feature, one stump separates the training set perfectly:</p>
-<div id="bfe8c8f6" class="cell" data-execution_count="9">
+<div id="7204a176" class="cell" data-execution_count="9">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>with_ratio <span class="op">=</span> <span class="kw">lambda</span> A: np.column_stack([A, A[:, i_na] <span class="op">/</span> A[:, i_k]])</span>
