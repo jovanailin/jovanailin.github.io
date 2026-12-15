@@ -494,7 +494,7 @@
     "href": "posts/learn/01-league-rank/index.html",
     "title": "Feature engineering for beginners: the Nordeus challenge",
     "section": "",
-    "text": "When I first solved this problem, I did what most beginners do: I cleaned the data, tried five models on the existing columns (at first glance, the dataset seemed quite rich in terms of features, and nothing new came to mind) and kept the one with the lowest error. Later I went back, changed nothing about the model, and cut the error by more than 20%. The whole gain came from one idea about the data.\nThat idea was better feature engineering. I added two features for every number about a club, and my first solution was missing them.\nThis post walks through that idea step by step. You need basic Python and pandas. The full code is in this repository."
+    "text": "When I first solved this problem, I did what most beginners do: I cleaned the data, tried five models on the existing columns (at first glance, the dataset seemed quite rich in terms of features, and nothing new came to mind) and kept the one with the lowest error. Later I went back, changed nothing about the model, and cut the error by more than 20%. The whole gain came from one idea about the data.\nThat idea was better feature engineering.\nThis post walks through that idea step by step. You need basic Python and pandas. The full code is in this repository."
   },
   {
     "objectID": "posts/learn/01-league-rank/index.html#the-problem",
@@ -539,11 +539,11 @@
     "text": "The scoreboard\n\n\n\n\n\nAverage error in league places. Lower is better.\n\n\n\n\nIn the repository I also ran a plain linear regression with the league features. It scores 1.94: the simplest model with good features beats the strongest model with raw ones."
   },
   {
-    "objectID": "posts/learn/01-league-rank/index.html#three-mistakes-in-my-first-version",
-    "href": "posts/learn/01-league-rank/index.html#three-mistakes-in-my-first-version",
+    "objectID": "posts/learn/01-league-rank/index.html#two-mistakes-in-my-first-version",
+    "href": "posts/learn/01-league-rank/index.html#two-mistakes-in-my-first-version",
     "title": "Feature engineering for beginners: the Nordeus challenge",
-    "section": "Three mistakes in my first version",
-    "text": "Three mistakes in my first version\nGoing back to old code is humbling. These three are common enough to be worth showing.\n1. I used ids as features. club_id and league_id went into the model with everything else. An id is a label, not a measurement. At best it adds noise. At worst the model memorises something about the ids that will not be true next season.\n2. I split the data at random. My validation set had some clubs of a league while their rivals were in training: exactly the leak described in Step 2. Whatever belongs together must be hidden together, and here that is the league.\n3. I had no baseline. My random forest scored about 2.3 and I had nothing to compare it with. I would have found the problem on day one if I had known that sorting by one column scores 2.35."
+    "section": "Two mistakes in my first version",
+    "text": "Two mistakes in my first version\nGoing back to old code is humbling. These two are common enough to be worth showing.\n1. I split the data at random. My validation set had some clubs of a league while their rivals were in training: exactly the leak described in Step 2. Whatever belongs together must be hidden together, and here that is the league.\n2. I had no baseline. My random forest scored about 2.3 and I had nothing to compare it with. I would have found the problem on day one if I had known that sorting by one column scores 2.35."
   },
   {
     "objectID": "posts/learn/01-league-rank/index.html#one-surprise-the-logical-answer-scores-worse",
