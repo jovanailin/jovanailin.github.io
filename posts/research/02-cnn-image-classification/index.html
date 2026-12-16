@@ -444,7 +444,7 @@ window.Quarto = {
 </header>
 
 
-<p>This post is about convolutional neural networks (CNNs) for image classification. I trained three kinds of network on photos of food and compared them: a small CNN, a deeper one, and VGG16, a large network that had already been trained on millions of other images. The task, the models and the training setup come from my bachelor thesis in applied mathematics.</p>
+<p>This post is based on my bachelor thesis in applied mathematics, <em>Application of convolutional neural networks in image classification</em> (2025, in Serbian). It is about convolutional neural networks (CNNs) for image classification. I trained three kinds of network on photos of food and compared them: a small CNN, a deeper one, and VGG16, a large network that had already been trained on millions of other images.</p>
 <p>I implemented the models in PyTorch as a small tested package and ran every experiment on my laptop. The code is in <a href="https://github.com/jovanailin/food-image-classification-cnn">this repository</a>.</p>
 <section id="the-task" class="level2">
 <h2 class="anchored" data-anchor-id="the-task">The task</h2>
@@ -586,7 +586,7 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 <p><strong>Transfer learning.</strong> VGG16 is a 16-layer CNN trained on ImageNet, 1.3 million photos in 1,000 classes. Its 13 convolutional layers have learned general visual features: edges, textures, shapes, parts of objects. Model 3 keeps them frozen (14.7 million weights that are never updated) and trains only a new head on top. The food photos never change those layers, so the network only has to learn which of the features VGG16 already computes separate sushi from cheesecake.</p>
 <p>The training uses Adam with learning rate 0.001 for Model 1 and 0.0001 for Model 2 and the VGG16 head, batches of 32, 10 epochs for the binary task and 20 for the multiclass task, and the model after the last epoch is the one that is scored.</p>
 <p>Here is Model 1 for the binary task in PyTorch:</p>
-<div id="475e706d" class="cell" data-execution_count="1">
+<div id="591d28b3" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>

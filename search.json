@@ -228,7 +228,7 @@
     "href": "posts/research/02-cnn-image-classification/index.html",
     "title": "Food image classification: CNN from scratch vs VGG16",
     "section": "",
-    "text": "This post is about convolutional neural networks (CNNs) for image classification. I trained three kinds of network on photos of food and compared them: a small CNN, a deeper one, and VGG16, a large network that had already been trained on millions of other images. The task, the models and the training setup come from my bachelor thesis in applied mathematics.\nI implemented the models in PyTorch as a small tested package and ran every experiment on my laptop. The code is in this repository."
+    "text": "This post is based on my bachelor thesis in applied mathematics, Application of convolutional neural networks in image classification (2025, in Serbian). It is about convolutional neural networks (CNNs) for image classification. I trained three kinds of network on photos of food and compared them: a small CNN, a deeper one, and VGG16, a large network that had already been trained on millions of other images.\nI implemented the models in PyTorch as a small tested package and ran every experiment on my laptop. The code is in this repository."
   },
   {
     "objectID": "posts/research/02-cnn-image-classification/index.html#the-task",
