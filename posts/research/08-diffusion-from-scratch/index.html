@@ -396,7 +396,6 @@ window.Quarto = {
   <li><a href="#the-guidance-scale" id="toc-the-guidance-scale" class="nav-link" data-scroll-target="#the-guidance-scale">The guidance scale</a></li>
   <li><a href="#smaller-findings" id="toc-smaller-findings" class="nav-link" data-scroll-target="#smaller-findings">Smaller findings</a></li>
   </ul></li>
-  <li><a href="#what-i-got-wrong" id="toc-what-i-got-wrong" class="nav-link" data-scroll-target="#what-i-got-wrong">What I got wrong</a></li>
   <li><a href="#what-you-only-learn-by-writing-it-yourself" id="toc-what-you-only-learn-by-writing-it-yourself" class="nav-link" data-scroll-target="#what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</a></li>
   <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
   </ul>
@@ -746,12 +745,6 @@ x_s = \sqrt{\bar\alpha_s}\; \hat{x}_0 + \sqrt{1-\bar\alpha_s}\; \hat\varepsilon
 <p><strong>Averaged weights helped a lot.</strong> During training I keep a running average of the weights (EMA) and sample from that. With DDIM, the averaged weights score 8.1 and the raw weights at the last step score 19.2.</p>
 <p><strong>The same model works for digits.</strong> I changed the dataset to MNIST and nothing else. The classifier reads 99.8% of the generated digits as the digit I asked for.</p>
 </section>
-</section>
-<section id="what-i-got-wrong" class="level2">
-<h2 class="anchored" data-anchor-id="what-i-got-wrong">What I got wrong</h2>
-<p><strong>I compared samplers at one guidance scale.</strong> I fixed <span class="math inline">\(w = 2\)</span> before the experiments, which sounded careful. It made DDPM look like a bad sampler for a whole table. The table is still in the repository, with the explanation next to it.</p>
-<p><strong>I almost trusted accuracy.</strong> A classifier that says “yes, a sneaker” 100% of the time looked like success. It was fourteen copies of one sneaker. One number that can only go up is not a measure of quality.</p>
-<p><strong>My first toy network was too small.</strong> Its moons were fuzzy, and the obvious suspect was the sampler. I could rule it out, because the tests give every sampler a problem with a known answer: if all the data is one point, the perfect noise predictor can be written down, and every sampler must land on that point. They all did. The network needed more layers and more training.</p>
 </section>
 <section id="what-you-only-learn-by-writing-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>

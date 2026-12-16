@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch, and the unscaled pixels behind the biggest differences.">
+<meta name="description" content="Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch.">
 
 <title>Food image classification: CNN from scratch vs VGG16 – Jovana Ilin</title>
 <style>
@@ -157,7 +157,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Food image classification: CNN from scratch vs VGG16 – Jovana Ilin">
-<meta property="og:description" content="Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch, and the unscaled pixels behind the biggest differences.">
+<meta property="og:description" content="Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch.">
 <meta property="og:image" content="https://jovanailin.github.io/posts/research/02-cnn-image-classification/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="318">
@@ -395,9 +395,8 @@ window.Quarto = {
   <li><a href="#two-ways-to-fight-memorisation" id="toc-two-ways-to-fight-memorisation" class="nav-link" data-scroll-target="#two-ways-to-fight-memorisation">Two ways to fight memorisation</a></li>
   </ul></li>
   <li><a href="#the-three-models" id="toc-the-three-models" class="nav-link" data-scroll-target="#the-three-models">The three models</a></li>
-  <li><a href="#what-the-thesis-found" id="toc-what-the-thesis-found" class="nav-link" data-scroll-target="#what-the-thesis-found">What the thesis found</a></li>
-  <li><a href="#running-it-again" id="toc-running-it-again" class="nav-link" data-scroll-target="#running-it-again">Running it again</a></li>
-  <li><a href="#the-27-that-should-have-been-44" id="toc-the-27-that-should-have-been-44" class="nav-link" data-scroll-target="#the-27-that-should-have-been-44">The 27% that should have been 44%</a></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
+  <li><a href="#input-scaling" id="toc-input-scaling" class="nav-link" data-scroll-target="#input-scaling">Input scaling</a></li>
   <li><a href="#one-run-is-one-sample" id="toc-one-run-is-one-sample" class="nav-link" data-scroll-target="#one-run-is-one-sample">One run is one sample</a></li>
   <li><a href="#augmentation" id="toc-augmentation" class="nav-link" data-scroll-target="#augmentation">Augmentation</a></li>
   <li><a href="#what-i-would-tell-a-student-starting-a-project-like-this" id="toc-what-i-would-tell-a-student-starting-a-project-like-this" class="nav-link" data-scroll-target="#what-i-would-tell-a-student-starting-a-project-like-this">What I would tell a student starting a project like this</a></li>
@@ -422,7 +421,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch, and the unscaled pixels behind the biggest differences.
+    Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch.
   </div>
 </div>
 
@@ -445,11 +444,11 @@ window.Quarto = {
 </header>
 
 
-<p>My bachelor thesis in applied mathematics was about convolutional neural networks (CNNs) for image classification. I trained three kinds of network on photos of food and compared them: a small CNN, a deeper one, and VGG16, a large network that had already been trained on millions of other images. The thesis was written in Serbian and the experiments ran in TensorFlow.</p>
-<p>For this post I went back to it. I implemented the models in PyTorch as a small tested package, reran every experiment on my laptop, and put my new numbers next to the ones in the thesis. The code is in <a href="https://github.com/jovanailin/food-image-classification-cnn">this repository</a>.</p>
+<p>This post is about convolutional neural networks (CNNs) for image classification. I trained three kinds of network on photos of food and compared them: a small CNN, a deeper one, and VGG16, a large network that had already been trained on millions of other images. The task, the models and the training setup come from my bachelor thesis in applied mathematics.</p>
+<p>I implemented the models in PyTorch as a small tested package and ran every experiment on my laptop. The code is in <a href="https://github.com/jovanailin/food-image-classification-cnn">this repository</a>.</p>
 <section id="the-task" class="level2">
 <h2 class="anchored" data-anchor-id="the-task">The task</h2>
-<p>The images come from a public Kaggle dataset of food photos, one folder per dish. The thesis used two tasks:</p>
+<p>The images come from a public Kaggle dataset of food photos, one folder per dish. There are two tasks:</p>
 <ul>
 <li><strong>Binary:</strong> sushi or cheesecake? 1,000 photos of each, resized to 224 × 224 pixels.</li>
 <li><strong>Multiclass:</strong> ten dishes (hot dog, sandwich, donut, fries, ice cream, cheesecake, sushi, burger, pizza, samosa), 9,898 photos resized to 128 × 128.</li>
@@ -585,9 +584,9 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 </table>
 <p>The output formula for the convolution sizes explains where the parameters of Model 1 live. A 224 × 224 image becomes 222 × 222 after the first 3 × 3 convolution, 111 after pooling, 109 after the second convolution and 54 after the second pooling. Flattening 64 feature maps of 54 × 54 gives 186,624 numbers, and connecting them to 128 neurons takes <span class="math inline">\(186{,}624 \times 128 + 128 = 23{,}888{,}000\)</span> weights. That is 99.9% of the model’s 23.9 million parameters. The convolutions, which do the actual looking, have fewer than 20,000.</p>
 <p><strong>Transfer learning.</strong> VGG16 is a 16-layer CNN trained on ImageNet, 1.3 million photos in 1,000 classes. Its 13 convolutional layers have learned general visual features: edges, textures, shapes, parts of objects. Model 3 keeps them frozen (14.7 million weights that are never updated) and trains only a new head on top. The food photos never change those layers, so the network only has to learn which of the features VGG16 already computes separate sushi from cheesecake.</p>
-<p>In the repository the layer sizes follow the Keras summaries printed in the thesis, and the tests check that every model has exactly the same number of trainable parameters. The training setup is the thesis’ too: Adam with learning rate 0.001 for Model 1 and 0.0001 for Model 2 and the VGG16 head, batches of 32, 10 epochs for the binary task and 20 for the multiclass task, and the model after the last epoch is the one that is scored.</p>
+<p>The training uses Adam with learning rate 0.001 for Model 1 and 0.0001 for Model 2 and the VGG16 head, batches of 32, 10 epochs for the binary task and 20 for the multiclass task, and the model after the last epoch is the one that is scored.</p>
 <p>Here is Model 1 for the binary task in PyTorch:</p>
-<div id="2bd7c977" class="cell" data-execution_count="1">
+<div id="475e706d" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
@@ -606,61 +605,9 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 </div>
 <p>The sigmoid is not in the model. <code>BCEWithLogitsLoss</code> applies it inside the loss, which is the same maths and numerically safer.</p>
 </section>
-<section id="what-the-thesis-found" class="level2">
-<h2 class="anchored" data-anchor-id="what-the-thesis-found">What the thesis found</h2>
-<p>The thesis trained each model once and scored it on the validation photos. These are its numbers. Accuracy is computed from the confusion matrices printed in the thesis, and AUC is read from its ROC figures (for ten classes, the mean of the ten one-against-the-rest AUCs). AUC is the probability that the model gives a higher score to a random photo of the class than to a random photo of another class: 0.5 is guessing and 1 is perfect.</p>
-<table class="caption-top table">
-<caption>Results reported in the thesis (TensorFlow/Keras).</caption>
-<colgroup>
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-<col style="width: 20%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Model</th>
-<th>Binary: accuracy</th>
-<th>Binary: AUC</th>
-<th>Ten classes: accuracy</th>
-<th>Ten classes: mean AUC</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Model 1, simple CNN</td>
-<td>65.3%</td>
-<td>0.69</td>
-<td>27.1%</td>
-<td>0.61</td>
-</tr>
-<tr class="even">
-<td>Model 2, deeper CNN</td>
-<td>74.3%</td>
-<td>0.85</td>
-<td>53.0%</td>
-<td>0.87</td>
-</tr>
-<tr class="odd">
-<td>Model 3, VGG16</td>
-<td>91.3%</td>
-<td>0.97</td>
-<td>78.8%</td>
-<td>0.97</td>
-</tr>
-</tbody>
-</table>
-<p>The conclusions were:</p>
-<ol type="1">
-<li><strong>The simple CNN overfits.</strong> Its training accuracy reached almost 100% within a few epochs, while validation accuracy stayed far lower.</li>
-<li><strong>More depth and regularisation help.</strong> Model 2, with more convolutions, dropout and (for ten classes) batch normalisation, did better on both tasks.</li>
-<li><strong>Transfer learning wins by a wide margin.</strong> VGG16 beat both networks trained from scratch on every metric, even though only its small head was trained.</li>
-</ol>
-</section>
-<section id="running-it-again" class="level2">
-<h2 class="anchored" data-anchor-id="running-it-again">Running it again</h2>
-<p>The repository implements the six models in PyTorch with the same layer sizes, dropout rates, learning rates, batch size and number of epochs as the thesis experiments. On my laptop (an Apple M4, using its GPU), the binary experiment takes about 5 minutes and the ten-class experiment about 10.</p>
+<section id="results" class="level2">
+<h2 class="anchored" data-anchor-id="results">Results</h2>
+<p>I trained each model once and scored it on the validation photos. AUC is the probability that the model gives a higher score to a random photo of the class than to a random photo of another class: 0.5 is guessing and 1 is perfect. For ten classes, the table gives the mean of the ten one-against-the-rest AUCs. On my laptop (an Apple M4, using its GPU), the binary experiment takes about 5 minutes and the ten-class experiment about 10.</p>
 <table class="caption-top table">
 <caption>My runs, one per model (PyTorch, seed 123).</caption>
 <colgroup>
@@ -703,14 +650,8 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 </tr>
 </tbody>
 </table>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="accuracy_comparison.png" class="img-fluid figure-img" alt="Grouped bar chart of validation accuracy for six models, thesis and rerun side by side. VGG16 is highest in both tasks."></p>
-<figcaption>Validation accuracy of every model, as reported in the thesis (grey) and in my runs (blue).</figcaption>
-</figure>
-</div>
-<p>The big picture holds. The order is the same in both tasks: VGG16 far ahead, then Model 2, then Model 1. Transfer learning reaches 95.8% on sushi against cheesecake and 85.2% on ten classes. But two numbers move a lot: Model 1 on ten classes scores 43.6% here and 27.1% in the thesis, and Model 2 on two classes 83.5% here and 74.3% there. I come back to both below.</p>
-<p>The training curves show the overfitting the thesis describes:</p>
+<p>The order is the same in both tasks: VGG16 far ahead, then Model 2, then Model 1. Transfer learning reaches 95.8% on sushi against cheesecake and 85.2% on ten classes.</p>
+<p>The training curves show overfitting:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="binary_curves.png" class="img-fluid figure-img" alt="Training and validation curves of three models. For the two CNNs trained from scratch, training accuracy approaches 100% while validation loss rises after a few epochs."></p>
@@ -727,94 +668,17 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 </div>
 <p>VGG16 still makes 293 mistakes on 1,980 photos, and they make sense. The most common one is cheesecake called sushi (22 of 200 cheesecakes), then sandwich called hot dog (20 of 300) and ice cream called cheesecake (16 of 200). Samosa, the smallest class with 49 validation photos, has the lowest recall: 69%.</p>
 </section>
-<section id="the-27-that-should-have-been-44" class="level2">
-<h2 class="anchored" data-anchor-id="the-27-that-should-have-been-44">The 27% that should have been 44%</h2>
-<p>Why would the same model score 27% in the thesis and 44% here? The thesis figures hold a clue. The mean training loss of Model 1 in its first epoch is about <strong>239</strong> in the binary task and <strong>31</strong> in the ten-class task.</p>
-<p>That is suspicious. A network that just guesses has a cross-entropy of <span class="math inline">\(\ln 2 \approx 0.69\)</span> for two classes and <span class="math inline">\(\ln 10 \approx 2.3\)</span> for ten. My first epochs average 0.93 and 1.90. A loss in the hundreds means the network starts out confidently wrong, with huge outputs. One way to get there is to feed it pixel values from 0 to 255 instead of 0 to 1. Every input is then 255 times larger, so are the outputs of the first layer, and the first updates of Adam overshoot.</p>
-<p>The training code of the thesis confirms it. The images were loaded with Keras’ <code>image_dataset_from_directory</code>, which returns pixels from 0 to 255, and only two models changed the scale: Model 2 of the ten-class task starts with a <code>Rescaling(1/255)</code> layer, and VGG16 of the ten-class task applies VGG16’s own preprocessing. The other four models got the raw values. And the one CNN with a rescaling layer is exactly where the thesis and my run agree: 53.0% and 51.5%.</p>
-<p>So I reran the thesis setting. The repository has a <code>--raw-pixels</code> option that multiplies the input by 255 and changes nothing else:</p>
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="input_scaling.png" class="img-fluid figure-img" alt="Two line charts of validation accuracy per epoch for Model 1. With unscaled pixels the accuracy is lower in both tasks; in the ten-class task it ends close to the thesis value."></p>
-<figcaption>Validation accuracy of Model 1 per epoch, with pixels scaled to 0–1 (blue) and left at 0–255 (orange). The dashed line is the final accuracy reported in the thesis.</figcaption>
-</figure>
-</div>
-<table class="caption-top table">
-<thead>
-<tr class="header">
-<th>Run</th>
-<th>First-epoch loss</th>
-<th>Accuracy</th>
-<th>AUC</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Ten classes, Model 1, pixels 0–1</td>
-<td>1.90</td>
-<td>43.6%</td>
-<td>0.80</td>
-</tr>
-<tr class="even">
-<td>Ten classes, Model 1, pixels 0–255</td>
-<td>22.0</td>
-<td>30.6%</td>
-<td>0.66</td>
-</tr>
-<tr class="odd">
-<td>Ten classes, Model 1, thesis</td>
-<td>about 31</td>
-<td>27.1%</td>
-<td>0.61</td>
-</tr>
-<tr class="even">
-<td>Binary, Model 2, pixels 0–1</td>
-<td>0.67</td>
-<td>83.5%</td>
-<td>0.90</td>
-</tr>
-<tr class="odd">
-<td>Binary, Model 2, pixels 0–255</td>
-<td>3.5</td>
-<td>76.8%</td>
-<td>0.87</td>
-</tr>
-<tr class="even">
-<td>Binary, Model 2, thesis</td>
-<td>about 7</td>
-<td>74.3%</td>
-<td>0.85</td>
-</tr>
-<tr class="odd">
-<td>Binary, Model 1, pixels 0–1</td>
-<td>0.93</td>
-<td>68.3%</td>
-<td>0.75</td>
-</tr>
-<tr class="even">
-<td>Binary, Model 1, pixels 0–255</td>
-<td>178</td>
-<td>56.3%</td>
-<td>0.64</td>
-</tr>
-<tr class="odd">
-<td>Binary, Model 1, thesis</td>
-<td>about 239</td>
-<td>65.3%</td>
-<td>0.69</td>
-</tr>
-</tbody>
-</table>
-<p>With unscaled pixels the first-epoch loss jumps to the thesis’ range, and the two big gaps almost close: 30.6% against the thesis’ 27.1% for ten classes, 76.8% against 74.3% for binary Model 2. Binary Model 1 does not fit as neatly. On raw pixels its validation accuracy hovers around the thesis’ 65% for most of the run, then drops to 56.3% in the last epoch. One line of preprocessing explains most of the differences, but not all of them.</p>
-<p>VGG16 is better here in both tasks, by 4.5 points on two classes and 6.4 on ten. Part of that is the weights themselves: torchvision’s VGG16 and the Keras VGG16 were trained separately and expect differently prepared input. In the binary thesis experiment VGG16 also got the raw pixels, without the preprocessing it was trained with, and still reached 91%.</p>
+<section id="input-scaling" class="level2">
+<h2 class="anchored" data-anchor-id="input-scaling">Input scaling</h2>
+<p>A network that just guesses has a cross-entropy of <span class="math inline">\(\ln 2 \approx 0.69\)</span> for two classes and <span class="math inline">\(\ln 10 \approx 2.3\)</span> for ten. The mean training loss of Model 1 in its first epoch is 0.93 in the binary task and 1.90 in the ten-class task. The repository has a <code>--raw-pixels</code> option that multiplies the input by 255 and changes nothing else, so the network gets pixel values from 0 to 255 instead of 0 to 1. Every input is then 255 times larger, and so are the outputs of the first layer. The first updates of Adam overshoot: the first-epoch loss of Model 1 jumps to 178 and 22.0. A loss in the hundreds means the network starts out confidently wrong, with huge outputs. Model 1 ends at 56.3% instead of 68.3% on two classes and at 30.6% instead of 43.6% on ten, and binary Model 2 at 76.8% instead of 83.5%.</p>
 </section>
 <section id="one-run-is-one-sample" class="level2">
 <h2 class="anchored" data-anchor-id="one-run-is-one-sample">One run is one sample</h2>
-<p>Every number so far comes from a single training run, and so does every number in the thesis. To see how much that matters, I trained the binary models four more times with other seeds. A seed changes the starting weights, the order of the batches and the dropout masks, but not the photos.</p>
+<p>Every number so far comes from a single training run. To see how much that matters, I trained the binary models four more times with other seeds. A seed changes the starting weights, the order of the batches and the dropout masks, but not the photos.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="binary_seed_spread.png" class="img-fluid figure-img" alt="Dot plot of five validation accuracies per model. VGG16 runs lie between 95% and 96%, Model 2 between 75.5% and 83.5%, Model 1 between 68% and 74%."></p>
-<figcaption>Validation accuracy of five training runs per model, binary task. The grey diamond is the thesis result.</figcaption>
+<figcaption>Validation accuracy of five training runs per model, binary task.</figcaption>
 </figure>
 </div>
 <table class="caption-top table">
@@ -823,7 +687,6 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 <th>Binary task</th>
 <th>Accuracy over 5 seeds</th>
 <th>Mean</th>
-<th>Thesis</th>
 </tr>
 </thead>
 <tbody>
@@ -831,19 +694,16 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 <td>Model 1, simple CNN</td>
 <td>68.3% to 73.8%</td>
 <td>71.0%</td>
-<td>65.3%</td>
 </tr>
 <tr class="even">
 <td>Model 2, deeper CNN</td>
 <td>75.5% to 83.5%</td>
 <td>81.2%</td>
-<td>74.3%</td>
 </tr>
 <tr class="odd">
 <td>Model 3, VGG16</td>
 <td>95.0% to 96.3%</td>
 <td>95.6%</td>
-<td>91.3%</td>
 </tr>
 </tbody>
 </table>
@@ -851,7 +711,7 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 </section>
 <section id="augmentation" class="level2">
 <h2 class="anchored" data-anchor-id="augmentation">Augmentation</h2>
-<p>The thesis describes the transformations used to train CNNs, but its experiments train on the resized photos only. With <code>--augment</code>, every training photo is flipped, rotated by up to 20°, shifted, zoomed and sheared at random in every epoch, so the network never sees exactly the same pixels twice.</p>
+<p>The runs so far train on the resized photos only. With <code>--augment</code>, every training photo is flipped, rotated by up to 20°, shifted, zoomed and sheared at random in every epoch, so the network never sees exactly the same pixels twice.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -894,7 +754,7 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 <h2 class="anchored" data-anchor-id="what-i-would-tell-a-student-starting-a-project-like-this">What I would tell a student starting a project like this</h2>
 <ol type="1">
 <li><strong>Read the first-epoch loss.</strong> Before training starts, compare it with the loss of guessing: <span class="math inline">\(\ln K\)</span> for <span class="math inline">\(K\)</span> balanced classes. If it is 100 times larger, something is wrong with the input, and the network will spend its first epochs recovering.</li>
-<li><strong>Scale the inputs, and give a pre-trained network the preprocessing it was trained with.</strong> Pixels from 0 to 1 for a network trained from scratch; for the torchvision VGG16 weights, each colour channel standardised with the ImageNet mean and standard deviation. Check it in the code that runs, not in the code you meant to write: in my thesis, four of the six models never got it.</li>
+<li><strong>Scale the inputs, and give a pre-trained network the preprocessing it was trained with.</strong> Pixels from 0 to 1 for a network trained from scratch; for the torchvision VGG16 weights, each colour channel standardised with the ImageNet mean and standard deviation.</li>
 <li><strong>Count where the parameters are.</strong> In the small CNNs, 99.9% of the weights sit in one dense layer that looks at the flattened feature maps. That layer is what memorises the training photos.</li>
 <li><strong>With a few thousand photos, start from a pre-trained network.</strong> VGG16 learned its features from 1.3 million images. Training only its head took seconds and beat everything I trained from scratch: by 12 points on two classes and by 34 on ten.</li>
 <li><strong>Watch the validation loss, not only the accuracy.</strong> It shows overfitting earlier: for binary Model 1 it was already rising after epoch 2.</li>
@@ -903,7 +763,7 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 </section>
 <section id="the-code" class="level2">
 <h2 class="anchored" data-anchor-id="the-code">The code</h2>
-<p>The package, the tests and a walkthrough notebook with every figure are in the <a href="https://github.com/jovanailin/food-image-classification-cnn">repository</a>. <code>python -m food_cnn.download</code> fetches the data, and two commands rerun both experiments. The notebook also has the image transformations from the thesis (resizing, rotation, shear, erosion and dilation, blur), each written from its formula in NumPy, and a convolution written as two loops that gives the same numbers as PyTorch.</p>
+<p>The package, the tests and a walkthrough notebook with every figure are in the <a href="https://github.com/jovanailin/food-image-classification-cnn">repository</a>. <code>python -m food_cnn.download</code> fetches the data, and two commands rerun both experiments. The notebook also has image transformations (resizing, rotation, shear, erosion and dilation, blur), each written from its formula in NumPy, and a convolution written as two loops that gives the same numbers as PyTorch.</p>
 
 
 </section>
