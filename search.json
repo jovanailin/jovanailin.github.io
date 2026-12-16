@@ -704,7 +704,7 @@
     "href": "posts/research/01-moss-diversity/index.html",
     "title": "Moss diversity on Fruška Gora: statistical analysis in R",
     "section": "",
-    "text": "Miloš Ilić wrote his PhD thesis on the mosses of Fruška Gora, a mountain in northern Serbia, at the Department of Biology and Ecology of the University of Novi Sad (Ilić, 2019). He collected the data in the forests of the mountain, and a team of mathematics students, myself included, did the statistical analysis.\nThe question came from ecology: which conditions in a forest go together with a rich moss flora, and which with a particular set of species? Answering it took mostly statistics.\nThis post walks through that analysis and the decisions behind it. The data, the R code and the full report are in this repository."
+    "text": "Miloš Ilić wrote his PhD thesis on the mosses of Fruška Gora, a mountain in northern Serbia, at the Department of Biology and Ecology of the University of Novi Sad (Ilić, 2019). He collected the data in the forests of the mountain and did the statistical analysis himself. He also gave the data to a team of mathematics students, myself included, so that we could analyse them in parallel and compare our results with his.\nThe question came from ecology: which conditions in a forest go together with a rich moss flora, and which with a particular set of species? Answering it took mostly statistics.\nThis post walks through our analysis and the decisions behind it. The data, the R code and the full report are in this repository."
   },
   {
     "objectID": "posts/research/01-moss-diversity/index.html#the-question-and-the-data",
