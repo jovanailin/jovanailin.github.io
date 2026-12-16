@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy, checked against scikit-learn, with the three mistakes my first version made.">
+<meta name="description" content="The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy and checked against scikit-learn.">
 
 <title>Linear regression from scratch in Python with NumPy – Jovana Ilin</title>
 <style>
@@ -115,6 +115,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-1Q6R8MYM7V"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-1Q6R8MYM7V', { 'anonymize_ip': true});
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -148,7 +157,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Linear regression from scratch in Python with NumPy – Jovana Ilin">
-<meta property="og:description" content="The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy, checked against scikit-learn, with the three mistakes my first version made.">
+<meta property="og:description" content="The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy and checked against scikit-learn.">
 <meta property="og:image" content="https://jovanailin.github.io/posts/learn/03-linear-regression/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="525">
@@ -379,7 +388,6 @@ window.Quarto = {
   <li><a href="#the-maths" id="toc-the-maths" class="nav-link" data-scroll-target="#the-maths">The maths</a></li>
   <li><a href="#the-implementation" id="toc-the-implementation" class="nav-link" data-scroll-target="#the-implementation">The implementation</a></li>
   <li><a href="#check-against-scikit-learn" id="toc-check-against-scikit-learn" class="nav-link" data-scroll-target="#check-against-scikit-learn">Check against scikit-learn</a></li>
-  <li><a href="#what-i-got-wrong-the-first-time" id="toc-what-i-got-wrong-the-first-time" class="nav-link" data-scroll-target="#what-i-got-wrong-the-first-time">What I got wrong the first time</a></li>
   <li><a href="#what-you-only-learn-by-writing-it-yourself" id="toc-what-you-only-learn-by-writing-it-yourself" class="nav-link" data-scroll-target="#what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</a></li>
   </ul>
 </nav>
@@ -400,7 +408,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy, checked against scikit-learn, with the three mistakes my first version made.
+    The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy and checked against scikit-learn.
   </div>
 </div>
 
@@ -436,7 +444,7 @@ window.Quarto = {
 <p>Close this tab and write linear regression yourself, with NumPy only. Input: a table of numbers <code>X</code> and a target <code>y</code>. Output: the weights and the intercept, found once with the normal equation and once with gradient descent. Compare both with scikit-learn’s <code>LinearRegression</code>. Then come back and read how I did it. Here is <a href="../../../posts/learn/02-from-scratch/index.html">why I ask you to do this</a>.</p>
 </div>
 </div>
-<p>You will probably never write linear regression by hand at work. A library does it, and today AI writes the code that calls the library. That is exactly why the maths matters: you have to understand what the library does, notice when a result is wrong, and know which knob to turn. This post is the short version of what I learned by writing it myself, twice.</p>
+<p>You will probably never write linear regression by hand at work. A library does it, and today AI writes the code that calls the library. That is exactly why the maths matters: you have to understand what the library does, notice when a result is wrong, and know which knob to turn. This post is the short version of what I learned by writing it myself.</p>
 <section id="the-idea" class="level2">
 <h2 class="anchored" data-anchor-id="the-idea">The idea</h2>
 <p>Linear regression predicts a number as a weighted sum of the features plus a constant. The weights are chosen so that the squared errors on the training data are as small as possible. There is one best set of weights, and there are two ways to find it: solve an equation once, or walk downhill in small steps.</p>
@@ -465,7 +473,7 @@ window.Quarto = {
 <p><strong>The step size has a limit.</strong> The matrix <span class="math inline">\(H = A^T A / n\)</span> holds the second derivatives of the cost (the Hessian). Along each of its eigenvectors, one step multiplies the distance to the minimum by <span class="math inline">\(1 - \alpha\lambda\)</span>, where <span class="math inline">\(\lambda\)</span> is the matching eigenvalue. The distance shrinks only if <span class="math inline">\(|1 - \alpha\lambda| &lt; 1\)</span> for every eigenvalue, and the largest one, <span class="math inline">\(\lambda_{\max}\)</span>, decides:</p>
 <p><span class="math display">\[\alpha &lt; \frac{2}{\lambda_{\max}}\]</span></p>
 <p>Above that limit the weights grow with every step instead of settling.</p>
-<p><strong>Ridge.</strong> An optional penalty <span class="math inline">\(\frac{\rho}{2}\sum_j w_j^2\)</span> can be added to the cost (<code>l2</code> in the code is <span class="math inline">\(\rho\)</span>). It adds <span class="math inline">\(\rho\,w\)</span> to the gradient of <span class="math inline">\(w\)</span> and nothing to the gradient of <span class="math inline">\(b\)</span>. That last part comes back below.</p>
+<p><strong>Ridge.</strong> An optional penalty <span class="math inline">\(\frac{\rho}{2}\sum_j w_j^2\)</span> can be added to the cost (<code>l2</code> in the code is <span class="math inline">\(\rho\)</span>). It adds <span class="math inline">\(\rho\,w\)</span> to the gradient of <span class="math inline">\(w\)</span> and nothing to the gradient of <span class="math inline">\(b\)</span>.</p>
 </section>
 <section id="the-implementation" class="level2">
 <h2 class="anchored" data-anchor-id="the-implementation">The implementation</h2>
@@ -497,8 +505,8 @@ window.Quarto = {
 <span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        w <span class="op">=</span> w <span class="op">-</span> step <span class="op">*</span> (error <span class="op">*</span> X[i] <span class="op">+</span> l2 <span class="op">*</span> w)</span>
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        b <span class="op">=</span> b <span class="op">-</span> step <span class="op">*</span> error</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w, b</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Now the data. Boston housing has 506 rows, 13 features and the target <code>MEDV</code>, the median home value in thousands of dollars. It is an old teaching dataset with a known ethical problem (the column <code>B</code> is built from the share of Black residents), and it is here only because my first version used it; see “A note on the data” in the <a href="https://github.com/jovanailin/linear_regression#a-note-on-the-data">README</a>.</p>
-<div id="c2bdb8da" class="cell" data-execution_count="1">
+<p>Now the data. Boston housing has 506 rows, 13 features and the target <code>MEDV</code>, the median home value in thousands of dollars. It is an old teaching dataset with a known ethical problem (the column <code>B</code> is built from the share of Black residents); see “A note on the data” in the <a href="https://github.com/jovanailin/linear_regression#a-note-on-the-data">README</a>.</p>
+<div id="d8992cca" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -531,7 +539,7 @@ normal equation:         test RMSE 4.5540</code></pre>
 </div>
 <p>The normal equation is off by about 4.55 thousand dollars on rows it has not seen. Always predicting the mean is off by 9.36.</p>
 <p>Now gradient descent, first on the raw features and then on the standardised ones (each column minus its mean, divided by its standard deviation).</p>
-<div id="b27c154e" class="cell" data-execution_count="2">
+<div id="be8aa035" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> with_ones(M):</span>
@@ -574,7 +582,7 @@ alpha 0.35  diverged</code></pre>
 </div>
 </div>
 <p>On the raw features the limit is 6.35e-06, so a harmless-looking 0.01 is more than a thousand times too large and the run blows up. After standardising, the limit is 0.329: a step of 0.3 converges in 678 iterations and 0.35 diverges. Nothing about the model changed. Only the units of the columns did.</p>
-<div id="5c245176" class="cell" data-execution_count="3">
+<div id="25d8eda9" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>BLUE, GREY, ORANGE <span class="op">=</span> <span class="st">"#3b6ea5"</span>, <span class="st">"#9aa5b1"</span>, <span class="st">"#c9733a"</span></span>
@@ -608,7 +616,7 @@ alpha 0.35  diverged</code></pre>
 </section>
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
-<div id="9902ca6f" class="cell" data-execution_count="4">
+<div id="44db1057" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression <span class="im">as</span> SkLinearRegression</span>
@@ -634,8 +642,8 @@ batch GD, alpha 0.1  test RMSE 4.5540   R^2 0.7618   max weight difference 1.2e-
 SGD, 200 epochs      test RMSE 4.5542   R^2 0.7618   max weight difference 7.9e-03</code></pre>
 </div>
 </div>
-<p>The normal equation agrees with scikit-learn to about 13 decimal places (the largest weight difference is 1.8e-14). Batch gradient descent with a step of 0.1 stops after 2,044 iterations with the same test RMSE. SGD with a shrinking step, <code>0.01 / (1 + 0.1 * epoch)</code>, is close after 200 passes but not identical: a single row’s gradient is noisy.</p>
-<div id="c439b3d0" class="cell" data-execution_count="5">
+<p>The normal equation agrees with scikit-learn to about 13 decimal places (the largest weight difference is 1.2e-14). Batch gradient descent with a step of 0.1 stops after 2,044 iterations with the same test RMSE. SGD with a shrinking step, <code>0.01 / (1 + 0.1 * epoch)</code>, is close after 200 passes but not identical: a single row’s gradient is noisy.</p>
+<div id="0115fa34" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -646,102 +654,20 @@ SGD, 200 epochs      test RMSE 4.5542   R^2 0.7618   max weight difference 7.9e-
 </div>
 </div>
 </section>
-<section id="what-i-got-wrong-the-first-time" class="level2">
-<h2 class="anchored" data-anchor-id="what-i-got-wrong-the-first-time">What I got wrong the first time</h2>
-<p>My first version was one notebook with batch and stochastic gradient descent. It ran, it printed numbers, and three of its mistakes are worth showing.</p>
-<p><strong>1. One missing pair of brackets.</strong> I scaled the new row with <code>x - mean / std</code>. Division binds tighter than subtraction, so this is <span class="math inline">\(x - (\text{mean}/\text{std})\)</span>, not <span class="math inline">\((x - \text{mean})/\text{std}\)</span>. No error, no warning: the shapes match and the result is a number.</p>
-<div id="b17b5a81" class="cell" data-execution_count="6">
-<details open="" class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>new <span class="op">=</span> pd.read_csv(<span class="ss">f"</span><span class="sc">{</span>REPO<span class="sc">}</span><span class="ss">/data/boston_test.csv"</span>).to_numpy(dtype<span class="op">=</span><span class="bu">float</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>right <span class="op">=</span> scaler.transform(new)                 <span class="co"># (x - mean) / std</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>wrong <span class="op">=</span> new <span class="op">-</span> scaler.mean_ <span class="op">/</span> scaler.scale_    <span class="co"># the old line</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"TAX, scaled correctly:"</span>, right[<span class="dv">0</span>, names.index(<span class="st">"TAX"</span>)].<span class="bu">round</span>(<span class="dv">2</span>))</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"TAX, with the bug:    "</span>, wrong[<span class="dv">0</span>, names.index(<span class="st">"TAX"</span>)].<span class="bu">round</span>(<span class="dv">2</span>))</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"prediction, scaled correctly: </span><span class="sc">{</span>ols<span class="sc">.</span>predict(right)[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"prediction, with the bug:     </span><span class="sc">{</span>ols<span class="sc">.</span>predict(wrong)[<span class="dv">0</span>]<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>TAX, scaled correctly: -0.08
-TAX, with the bug:     393.55
-prediction, scaled correctly: 40.36
-prediction, with the bug:     -440.61</code></pre>
-</div>
-</div>
-<p>In my old notebook the same line printed 24.87, close to the average home value, so I believed it. The correctly scaled answer for that row is 40.36. With the model from this post the bug happens to give an impossible negative price, which would at least have been noticed. A wrong input scale does not always announce itself like that.</p>
-<p><strong>2. I regularised the intercept.</strong> My penalty multiplied all the weights, the intercept included. The intercept is the level of the predictions, and shrinking it pushes every prediction down by the same amount. Here I penalise it on purpose, with the strength my first version used, by passing the column of ones as an ordinary feature:</p>
-<div id="cf33f387" class="cell" data-execution_count="7">
-<details open="" class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>rho <span class="op">=</span> <span class="dv">1</span> <span class="op">/</span> <span class="dv">14</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>good <span class="op">=</span> LinearRegression(l2<span class="op">=</span>rho).fit(Z_train, y_train)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>bad <span class="op">=</span> LinearRegression(l2<span class="op">=</span>rho, fit_intercept<span class="op">=</span><span class="va">False</span>).fit(</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    with_ones(Z_train), y_train)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>bad_pred <span class="op">=</span> bad.predict(with_ones(Z_train))</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"mean of y_train          </span><span class="sc">{</span>y_train<span class="sc">.</span>mean()<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"intercept, not penalised </span><span class="sc">{</span>good<span class="sc">.</span>intercept_<span class="sc">:.4f}</span><span class="ss">   training MSE "</span></span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"</span><span class="sc">{</span>mse(y_train, good.predict(Z_train))<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"intercept, penalised     </span><span class="sc">{</span>bad<span class="sc">.</span>coef_[<span class="op">-</span><span class="dv">1</span>]<span class="sc">:.4f}</span><span class="ss">   training MSE "</span></span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"</span><span class="sc">{</span>mse(y_train, bad_pred)<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"average of actual minus predicted: </span><span class="sc">{</span>np<span class="sc">.</span>mean(y_train <span class="op">-</span> bad_pred)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>mean of y_train          22.3812
-intercept, not penalised 22.3812   training MSE 22.86
-intercept, penalised     20.8891   training MSE 25.09
-average of actual minus predicted: 1.49</code></pre>
-</div>
-</div>
-<p>The intercept drops from 22.38 to 20.89 and every prediction is on average 1.49 too low. Nothing warned me because the training error was still a reasonable number, and I had no exact solution to compare it with.</p>
-<p><strong>3. SGD stopped when one row was predicted well.</strong> My stopping rule looked at the gradient of the current row. A small gradient on one row only means that this row happens to fit. It says nothing about the other 403.</p>
-<div id="7d485ca9" class="cell" data-execution_count="8">
-<details open="" class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> old_rule(seed, alpha<span class="op">=</span><span class="fl">0.01</span>, threshold<span class="op">=</span><span class="fl">0.1</span>):</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The first version's stopping rule, kept only to show what it does."""</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    rng <span class="op">=</span> np.random.default_rng(seed)</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    A, w, updates <span class="op">=</span> with_ones(Z_train), np.zeros(<span class="dv">14</span>), <span class="dv">0</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> i <span class="kw">in</span> rng.permutation(<span class="bu">len</span>(A)):</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>            g <span class="op">=</span> (A[i] <span class="op">@</span> w <span class="op">-</span> y_train[i]) <span class="op">*</span> A[i]</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>            w <span class="op">-=</span> alpha <span class="op">*</span> g</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>            updates <span class="op">+=</span> <span class="dv">1</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> np.<span class="bu">abs</span>(g).<span class="bu">sum</span>() <span class="op">&lt;</span> threshold:</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> updates, mse(y_train, A <span class="op">@</span> w)</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"lowest possible training MSE: </span><span class="sc">{</span>mse(y_train, ols.predict(Z_train))<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    updates, err <span class="op">=</span> old_rule(seed)</span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"shuffle </span><span class="sc">{</span>seed<span class="sc">}</span><span class="ss">: stopped after </span><span class="sc">{</span>updates<span class="sc">}</span><span class="ss"> updates "</span></span>
-<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"(</span><span class="sc">{</span>updates <span class="op">/</span> n<span class="sc">:.1f}</span><span class="ss"> epochs), training MSE </span><span class="sc">{</span>err<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>lowest possible training MSE: 22.34
-shuffle 0: stopped after 332 updates (0.8 epochs), training MSE 24.99
-shuffle 1: stopped after 366 updates (0.9 epochs), training MSE 25.20
-shuffle 2: stopped after 458 updates (1.1 epochs), training MSE 24.62
-shuffle 3: stopped after 490 updates (1.2 epochs), training MSE 25.02
-shuffle 4: stopped after 349 updates (0.9 epochs), training MSE 24.33</code></pre>
-</div>
-</div>
-<p>Training ended after roughly one pass over the data, at a different place for every shuffle, with a training MSE between 24.33 and 25.20 when 22.34 was reachable. It looked like convergence because the loop ended by itself. The rule now checks the norm of the full gradient once per epoch.</p>
-</section>
 <section id="what-you-only-learn-by-writing-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
-<div id="dd3ee7f0" class="cell" data-execution_count="9">
+<div id="2745b07e" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>slow <span class="op">=</span> runs[<span class="fl">0.01</span>]</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>gap <span class="op">=</span> np.<span class="bu">abs</span>(slow.coef_ <span class="op">-</span> ols.coef_)</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>worst <span class="op">=</span> [names[j] <span class="cf">for</span> j <span class="kw">in</span> np.argsort(gap)[<span class="op">-</span><span class="dv">2</span>:]]</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>corr <span class="op">=</span> np.corrcoef(Z_train[:, names.index(<span class="st">"RAD"</span>)],</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                   Z_train[:, names.index(<span class="st">"TAX"</span>)])[<span class="dv">0</span>, <span class="dv">1</span>]</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"alpha 0.01: converged </span><span class="sc">{</span>slow<span class="sc">.</span>converged_<span class="sc">}</span><span class="ss"> after </span><span class="sc">{</span>slow<span class="sc">.</span>n_iter_<span class="sc">}</span><span class="ss"> iterations"</span>)</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"largest weight differences: </span><span class="sc">{</span>worst<span class="sc">}</span><span class="ss">, up to </span><span class="sc">{</span>gap<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"correlation of RAD and TAX: </span><span class="sc">{</span>corr<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"intercept </span><span class="sc">{</span>ols<span class="sc">.</span>intercept_<span class="sc">:.4f}</span><span class="ss">, mean of y_train </span><span class="sc">{</span>y_train<span class="sc">.</span>mean()<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>slow <span class="op">=</span> runs[<span class="fl">0.01</span>]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>gap <span class="op">=</span> np.<span class="bu">abs</span>(slow.coef_ <span class="op">-</span> ols.coef_)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>worst <span class="op">=</span> [names[j] <span class="cf">for</span> j <span class="kw">in</span> np.argsort(gap)[<span class="op">-</span><span class="dv">2</span>:]]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>corr <span class="op">=</span> np.corrcoef(Z_train[:, names.index(<span class="st">"RAD"</span>)],</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>                   Z_train[:, names.index(<span class="st">"TAX"</span>)])[<span class="dv">0</span>, <span class="dv">1</span>]</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"alpha 0.01: converged </span><span class="sc">{</span>slow<span class="sc">.</span>converged_<span class="sc">}</span><span class="ss"> after </span><span class="sc">{</span>slow<span class="sc">.</span>n_iter_<span class="sc">}</span><span class="ss"> iterations"</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"largest weight differences: </span><span class="sc">{</span>worst<span class="sc">}</span><span class="ss">, up to </span><span class="sc">{</span>gap<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.1e}</span><span class="ss">"</span>)</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"correlation of RAD and TAX: </span><span class="sc">{</span>corr<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"intercept </span><span class="sc">{</span>ols<span class="sc">.</span>intercept_<span class="sc">:.4f}</span><span class="ss">, mean of y_train </span><span class="sc">{</span>y_train<span class="sc">.</span>mean()<span class="sc">:.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>alpha 0.01: converged False after 10000 iterations
@@ -752,11 +678,11 @@ intercept 22.3812, mean of y_train 22.3812</code></pre>
 </div>
 <ul>
 <li><strong>Scaling decides whether gradient descent works at all.</strong> On this data <span class="math inline">\(\lambda_{\max}\)</span> is about 314,853 on the raw features and 6.08 after standardising. The largest stable step goes from 6.35e-06 to 0.329. A library scaler looks like housekeeping until you see those two numbers.</li>
-<li><strong>A flat cost curve is not convergence.</strong> With a step of 0.01, my original setting, 10,000 iterations are not enough to reach the tolerance. The weights that are still moving belong to <code>RAD</code> and <code>TAX</code>, two columns with a correlation of 0.92 on these rows. Correlated features make a long, flat valley, and gradient descent crawls along it.</li>
+<li><strong>A flat cost curve is not convergence.</strong> With a step of 0.01, 10,000 iterations are not enough to reach the tolerance. The weights that are still moving belong to <code>RAD</code> and <code>TAX</code>, two columns with a correlation of 0.92 on these rows. Correlated features make a long, flat valley, and gradient descent crawls along it.</li>
 <li><strong>The intercept has a meaning you can check.</strong> With standardised features it is exactly the mean of the training target, 22.3812. If yours is not, something is shrinking or shifting it.</li>
 <li><strong>You need an exact answer to compare against.</strong> The normal equation is ten lines, and without it I could not tell whether gradient descent had arrived or only stopped. I solve the system with <code>np.linalg.lstsq</code> and never compute the inverse.</li>
 </ul>
-<p>One caution about the numbers: 102 test rows is a small sample. In the README, the same model on five different splits gives a test RMSE between 4.07 and 6.01. The agreement between solvers is solid. The fourth decimal of the error is not.</p>
+<p>One caution about the numbers: 102 test rows is a small sample. In the <a href="https://github.com/jovanailin/linear_regression/blob/master/notebooks/walkthrough.ipynb">walkthrough notebook</a>, the same model on five different splits gives a test RMSE between 4.07 and 6.01. The agreement between solvers is solid. The fourth decimal of the error is not.</p>
 <p>The full code, 25 tests and the longer <a href="https://github.com/jovanailin/linear_regression/blob/master/notebooks/walkthrough.ipynb">walkthrough notebook</a> are in the <a href="https://github.com/jovanailin/linear_regression">repository</a>. If you have not written your own version yet, do that first.</p>
 
 

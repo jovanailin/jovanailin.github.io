@@ -115,6 +115,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-1Q6R8MYM7V"></script>
+
+<script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-1Q6R8MYM7V', { 'anonymize_ip': true});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
 
 
@@ -158,7 +167,7 @@ window.Quarto = {
 <meta property="og:image" content="https://jovanailin.github.io/posts/learn/04-naive-bayes/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="540">
-<meta property="og:image:width" content="1080">
+<meta property="og:image:width" content="1050">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -385,7 +394,6 @@ window.Quarto = {
   <li><a href="#the-maths" id="toc-the-maths" class="nav-link" data-scroll-target="#the-maths">The maths</a></li>
   <li><a href="#the-implementation" id="toc-the-implementation" class="nav-link" data-scroll-target="#the-implementation">The implementation</a></li>
   <li><a href="#check-against-scikit-learn" id="toc-check-against-scikit-learn" class="nav-link" data-scroll-target="#check-against-scikit-learn">Check against scikit-learn</a></li>
-  <li><a href="#what-i-got-wrong-the-first-time" id="toc-what-i-got-wrong-the-first-time" class="nav-link" data-scroll-target="#what-i-got-wrong-the-first-time">What I got wrong the first time</a></li>
   <li><a href="#what-you-only-learn-by-writing-it-yourself" id="toc-what-you-only-learn-by-writing-it-yourself" class="nav-link" data-scroll-target="#what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</a></li>
   <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
   </ul>
@@ -443,7 +451,7 @@ window.Quarto = {
 <p>Close this tab and write Naive Bayes yourself. Input: a table with categorical and numerical columns, plus a label for every row. Output: for a new row, one probability per class, and the probabilities sum to 1. Compare your numbers with scikit-learn’s <code>CategoricalNB</code> and <code>GaussianNB</code>. Then come back and read how I did it. Here is <a href="../../../posts/learn/02-from-scratch/index.html">why I ask you to do this</a>.</p>
 </div>
 </div>
-<p>You will probably never write Naive Bayes by hand at work. A library does it, and now AI writes the code that calls the library. That is the reason to know what happens inside: you have to notice when the result is wrong and know which knob to turn. My first version of this project reported 100% accuracy, and nothing in the output told me it was wrong.</p>
+<p>You will probably never write Naive Bayes by hand at work. A library does it, and now AI writes the code that calls the library. That is the reason to know what happens inside: you have to notice when the result is wrong and know which knob to turn.</p>
 <section id="the-idea" class="level2">
 <h2 class="anchored" data-anchor-id="the-idea">The idea</h2>
 <p>For every class, ask how likely this row would be if it belonged to that class, and weigh the answer by how common the class is. To make that possible to estimate from a small table, pretend that the features are independent of each other once the class is known.</p>
@@ -511,7 +519,7 @@ window.Quarto = {
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>jll <span class="op">+=</span> gaussian_log_pdf(x, mean, variance).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">2</span>)</span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>log_posterior <span class="op">=</span> jll <span class="op">-</span> log_sum_exp(jll, axis<span class="op">=</span><span class="dv">1</span>)[:, <span class="va">None</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Now the data. The table has 200 patients and the task is to predict which of five drugs each one was given. It is a small synthetic teaching dataset in which the drug follows a few deterministic rules, so the accuracies below say how well the model recovers those rules and nothing about medicine.</p>
-<div id="afc4876e" class="cell" data-execution_count="1">
+<div id="eb445336" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -567,8 +575,8 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><code>Sex</code>, <code>BP</code> and <code>Cholesterol</code> are categories. <code>Age</code>, <code>Na</code> (sodium) and <code>K</code> (potassium) are numbers, and <code>Na</code> and <code>K</code> have 200 distinct values in 200 rows. Remember that.</p>
-<div id="0f41cae6" class="cell" data-execution_count="2">
+<p><code>Sex</code>, <code>BP</code> and <code>Cholesterol</code> are categories. <code>Age</code>, <code>Na</code> (sodium) and <code>K</code> (potassium) are numbers, and <code>Na</code> and <code>K</code> have 200 distinct values in 200 rows.</p>
+<div id="8b063c93" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> NaiveBayes(alpha<span class="op">=</span><span class="fl">1.0</span>).fit(X, y)</span>
@@ -639,7 +647,7 @@ window.Quarto = {
 </div>
 <p><code>drugC</code> was never given to a patient with high blood pressure. Without smoothing that zero rules the class out whatever the other features say. With <span class="math inline">\(\alpha = 1\)</span> the cell becomes <span class="math inline">\((0 + 1) / (16 + 3) = 0.0526\)</span>: small, but possible.</p>
 <p>For a numerical column the model keeps one mean and one variance per class. The curve is all it knows about that column.</p>
-<div id="8131f270" class="cell" data-execution_count="3">
+<div id="3831b348" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.3</span>))</span>
@@ -667,7 +675,7 @@ window.Quarto = {
 </div>
 </div>
 <p>Predictions for four new patients. Every row sums to 1.</p>
-<div id="06964beb" class="cell" data-execution_count="4">
+<div id="073c7cc0" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>new <span class="op">=</span> pd.read_csv(<span class="ss">f"</span><span class="sc">{</span>REPO<span class="sc">}</span><span class="ss">/drug_new.csv"</span>)</span>
@@ -743,7 +751,7 @@ window.Quarto = {
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
 <p>scikit-learn has no single estimator for a table with both kinds of columns. <code>CategoricalNB</code> handles the categories and <code>GaussianNB</code> the numbers. Both include the prior, so I add their joint log-likelihoods and subtract the log prior once.</p>
-<div id="92005690" class="cell" data-execution_count="5">
+<div id="3c9a9815" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.naive_bayes <span class="im">import</span> CategoricalNB, GaussianNB</span>
@@ -784,83 +792,18 @@ cross-validated accuracy: from scratch 0.8700, scikit-learn 0.8700</code></pre>
 </div>
 <p>The posteriors agree to about fifteen decimal places, and the cross-validated accuracy is the same 87.0%. That is 5-fold stratified cross-validation, repeated with 10 shuffles: every patient is predicted by a model that never saw that patient.</p>
 </section>
-<section id="what-i-got-wrong-the-first-time" class="level2">
-<h2 class="anchored" data-anchor-id="what-i-got-wrong-the-first-time">What I got wrong the first time</h2>
-<p>The first version was one notebook with three functions. These are the three mistakes I learned the most from.</p>
-<p><strong>1. Numbers went through the counting table.</strong> <code>Age</code>, <code>Na</code> and <code>K</code> were counted like <code>Sex</code>. Every <code>Na</code> and <code>K</code> value appears once, with one class, so the table worked as a patient ID. The package can still do it on request, which makes the comparison easy:</p>
-<div id="0a9855c3" class="cell" data-execution_count="6">
-<details open="" class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluate(make_model, features):</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> make_model().fit(features, y).score(features, y)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    cv <span class="op">=</span> [accuracy(y, cross_val_predict(make_model, features, y, seed<span class="op">=</span>s))</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> s <span class="kw">in</span> SEEDS]</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"training"</span>: train, <span class="st">"cross-validation"</span>: np.mean(cv)}</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>results <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"all columns</span><span class="ch">\n</span><span class="st">as categories"</span>:</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        evaluate(<span class="kw">lambda</span>: NaiveBayes(categorical<span class="op">=</span><span class="bu">list</span>(X.columns)), X),</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"categories</span><span class="ch">\n</span><span class="st">only"</span>: evaluate(NaiveBayes, X[CAT]),</span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"categories +</span><span class="ch">\n</span><span class="st">normal curves"</span>: evaluate(NaiveBayes, X),</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>}).T</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(results.rename(index<span class="op">=</span><span class="kw">lambda</span> s: s.replace(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>, <span class="st">" "</span>)).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>                            training  cross-validation
-all columns as categories      1.000            0.4165
-categories only                0.525            0.4665
-categories + normal curves     0.910            0.8700</code></pre>
-</div>
-</div>
-<div id="981aa382" class="cell" data-execution_count="7">
-<div class="cell-output cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="index_files/figure-html/cell-8-output-1.png" width="684" height="336" class="figure-img"></p>
-<figcaption>Accuracy on the training rows next to accuracy on patients the model has not seen. The dashed line is always answering drugY.</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p>100% on the training rows, 41.65% in cross-validation, below the 45.5% you get by always answering <code>drugY</code>. A new patient has <code>Na</code> and <code>K</code> values that are not in the table, so those columns say nothing, and <code>Age</code> as 57 separate categories is mostly noise. Nothing warned me because the code ran and every number it printed was correct. It was the answer to the wrong question.</p>
-<p><strong>2. I evaluated on the training rows only.</strong> This is why mistake 1 survived. My README reported 100% accuracy, and that number measured memorisation. A perfect score looks like success, so I did not check it. Now the repository has stratified k-fold written from scratch, and the two numbers are always reported side by side. The current model gives up the perfect training score for 91.0%, and keeps 87.0% on unseen patients.</p>
-<p><strong>3. I summed logs and then called <code>exp</code> at the end.</strong> I knew that products underflow, so I added logarithms. Then, as the last line of <code>predict</code>, I turned the sum back with <code>exp</code>. With six features the results were around <span class="math inline">\(10^{-8}\)</span>, which is fine for a float, so nothing looked broken. They also did not sum to 1, so they were not probabilities. To see the real problem, I take three likelihood factors from this data and repeat them, as if the table had many more columns:</p>
-<div id="7e067bab" class="cell" data-execution_count="8">
-<details open="" class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>first <span class="op">=</span> X.iloc[<span class="dv">0</span>]</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>factors <span class="op">=</span> np.exp([model.category_log_prob_[n].loc[first[n], <span class="st">"drugY"</span>] <span class="cf">for</span> n <span class="kw">in</span> CAT])</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>long_row <span class="op">=</span> np.resize(factors, <span class="dv">1500</span>)</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>product, log_sum <span class="op">=</span> np.cumprod(long_row), np.cumsum(np.log(long_row))</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>n_zero <span class="op">=</span> <span class="bu">int</span>(np.argmax(product <span class="op">==</span> <span class="fl">0.0</span>)) <span class="op">+</span> <span class="dv">1</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"product is exactly 0.0 after </span><span class="sc">{</span>n_zero<span class="sc">}</span><span class="ss"> factors"</span>)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"sum of logs there: </span><span class="sc">{</span>log_sum[n_zero <span class="op">-</span> <span class="dv">1</span>]<span class="sc">:.1f}</span><span class="ss">, "</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"and exp of it: </span><span class="sc">{</span>np<span class="sc">.</span>exp(log_sum[n_zero <span class="op">-</span> <span class="dv">1</span>])<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>tiny <span class="op">=</span> np.array([<span class="op">-</span><span class="fl">1000.0</span>, <span class="op">-</span><span class="fl">1001.0</span>, <span class="op">-</span><span class="fl">1003.0</span>])   <span class="co"># three classes, log joints</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"exp, then normalise:"</span>, np.exp(tiny), <span class="st">"-&gt; 0 / 0"</span>)</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"log_sum_exp:        "</span>, np.exp(tiny <span class="op">-</span> log_sum_exp(tiny)).<span class="bu">round</span>(<span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>product is exactly 0.0 after 1016 factors
-sum of logs there: -746.0, and exp of it: 0.0
-exp, then normalise: [0. 0. 0.] -&gt; 0 / 0
-log_sum_exp:         [0.7054 0.2595 0.0351]</code></pre>
-</div>
-</div>
-<p>The sum of logs is still a perfectly good number, but <code>exp</code> of it is 0.0 for every class, and then there is nothing to compare. The logs gave no protection, because I left them at the last step. The fix is to stay in logs until the end and normalise with log-sum-exp.</p>
-</section>
 <section id="what-you-only-learn-by-writing-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
 <p><strong>A density is not a probability.</strong> For the first patient, the log density of <code>K</code> under <code>drugY</code> is positive. The density itself is far above 1, because the variance of <code>K</code> is tiny. My first reaction was to look for a bug. There was none.</p>
-<div id="dbe546ec" class="cell" data-execution_count="9">
+<div id="5a06ba88" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>k0, mu, var <span class="op">=</span> first[<span class="st">"K"</span>], model.theta_.loc[<span class="st">"drugY"</span>, <span class="st">"K"</span>], model.var_.loc[<span class="st">"drugY"</span>, <span class="st">"K"</span>]</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>log_density <span class="op">=</span> gaussian_log_pdf(k0, mu, var)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"K = </span><span class="sc">{</span>k0<span class="sc">}</span><span class="ss">: log density </span><span class="sc">{</span>log_density<span class="sc">:.2f}</span><span class="ss">, density </span><span class="sc">{</span>np<span class="sc">.</span>exp(log_density)<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"epsilon added to every variance: </span><span class="sc">{</span>model<span class="sc">.</span>epsilon_<span class="sc">:.2e}</span><span class="ss">, "</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"smallest variance of K: </span><span class="sc">{</span>model<span class="sc">.</span>var_[<span class="st">'K'</span>]<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>first <span class="op">=</span> X.iloc[<span class="dv">0</span>]</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>k0, mu, var <span class="op">=</span> first[<span class="st">"K"</span>], model.theta_.loc[<span class="st">"drugY"</span>, <span class="st">"K"</span>], model.var_.loc[<span class="st">"drugY"</span>, <span class="st">"K"</span>]</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>log_density <span class="op">=</span> gaussian_log_pdf(k0, mu, var)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"K = </span><span class="sc">{</span>k0<span class="sc">}</span><span class="ss">: log density </span><span class="sc">{</span>log_density<span class="sc">:.2f}</span><span class="ss">, density </span><span class="sc">{</span>np<span class="sc">.</span>exp(log_density)<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"epsilon added to every variance: </span><span class="sc">{</span>model<span class="sc">.</span>epsilon_<span class="sc">:.2e}</span><span class="ss">, "</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"smallest variance of K: </span><span class="sc">{</span>model<span class="sc">.</span>var_[<span class="st">'K'</span>]<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>K = 0.031258: log density 3.64, density 38.1
@@ -869,15 +812,15 @@ epsilon added to every variance: 2.72e-07, smallest variance of K: 7.72e-05</cod
 </div>
 <p><strong>The variance smoothing of one column depends on the units of another.</strong> To match <code>GaussianNB</code> to fifteen decimals I had to copy its rule: <span class="math inline">\(\varepsilon\)</span> is <span class="math inline">\(10^{-9}\)</span> times the largest variance of any feature. Here that is <code>Age</code>, so the amount above is set by age in years and then added to the variance of <code>K</code>. On this table it is harmless. Without the comparison I would not know the rule exists.</p>
 <p><strong>More smoothing is not safer.</strong></p>
-<div id="00c1e94e" class="cell" data-execution_count="10">
+<div id="ab63807d" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>by_alpha <span class="op">=</span> pd.Series({a: np.mean([</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    accuracy(y, cross_val_predict(<span class="kw">lambda</span>: NaiveBayes(alpha<span class="op">=</span>a), X, y, seed<span class="op">=</span>s))</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> SEEDS]) <span class="cf">for</span> a <span class="kw">in</span> [<span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="fl">10.0</span>, <span class="fl">100.0</span>]}, name<span class="op">=</span><span class="st">"CV accuracy"</span>)</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>by_alpha.rename_axis(<span class="st">"alpha"</span>).to_frame().T.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>by_alpha <span class="op">=</span> pd.Series({a: np.mean([</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    accuracy(y, cross_val_predict(<span class="kw">lambda</span>: NaiveBayes(alpha<span class="op">=</span>a), X, y, seed<span class="op">=</span>s))</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> SEEDS]) <span class="cf">for</span> a <span class="kw">in</span> [<span class="fl">0.0</span>, <span class="fl">1.0</span>, <span class="fl">10.0</span>, <span class="fl">100.0</span>]}, name<span class="op">=</span><span class="st">"CV accuracy"</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>by_alpha.rename_axis(<span class="st">"alpha"</span>).to_frame().T.<span class="bu">round</span>(<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="cell-output cell-output-display" data-execution_count="10">
+<div class="cell-output cell-output-display" data-execution_count="7">
 <div>
 
 
@@ -907,27 +850,28 @@ epsilon added to every variance: 2.72e-07, smallest variance of K: 7.72e-05</cod
 </div>
 <p>In this table the zero counts are real rules, not bad luck, so heavy smoothing washes out information. I keep <span class="math inline">\(\alpha = 1\)</span> as the default because on real data a zero in a small sample usually is bad luck.</p>
 <p><strong>The naive assumption fails in a way you can draw.</strong></p>
-<div id="1370e6ad" class="cell" data-execution_count="11">
+<div id="9793647d" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>ratio <span class="op">=</span> data[<span class="st">"Na"</span>] <span class="op">/</span> data[<span class="st">"K"</span>]</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>is_y <span class="op">=</span> y <span class="op">==</span> <span class="st">"drugY"</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"smallest Na/K for drugY: </span><span class="sc">{</span>ratio[is_y]<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2f}</span><span class="ss">, "</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"largest for the other drugs: </span><span class="sc">{</span>ratio[<span class="op">~</span>is_y]<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.6</span>))</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>ax.scatter(data.loc[<span class="op">~</span>is_y, <span class="st">"K"</span>], data.loc[<span class="op">~</span>is_y, <span class="st">"Na"</span>], color<span class="op">=</span>GREY, s<span class="op">=</span><span class="dv">20</span>,</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="st">"other drugs"</span>)</span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>ax.scatter(data.loc[is_y, <span class="st">"K"</span>], data.loc[is_y, <span class="st">"Na"</span>], color<span class="op">=</span>BLUE, s<span class="op">=</span><span class="dv">20</span>,</span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="st">"drugY"</span>)</span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>k_line <span class="op">=</span> np.array([data[<span class="st">"Na"</span>].<span class="bu">min</span>(), data[<span class="st">"Na"</span>].<span class="bu">max</span>()]) <span class="op">/</span> <span class="dv">15</span></span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>ax.plot(k_line, <span class="dv">15</span> <span class="op">*</span> k_line, color<span class="op">=</span>ORANGE, lw<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="st">"Na = 15 K"</span>)</span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"K (potassium)"</span>, ylabel<span class="op">=</span><span class="st">"Na (sodium)"</span>)</span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>ax.set_xticks([<span class="fl">0.02</span>, <span class="fl">0.03</span>, <span class="fl">0.04</span>, <span class="fl">0.05</span>, <span class="fl">0.06</span>, <span class="fl">0.07</span>, <span class="fl">0.08</span>])</span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>ax.spines[[<span class="st">"top"</span>, <span class="st">"right"</span>]].set_visible(<span class="va">False</span>)</span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">9</span>, loc<span class="op">=</span><span class="st">"lower center"</span>,</span>
-<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>          bbox_to_anchor<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">1.0</span>), ncols<span class="op">=</span><span class="dv">3</span>)</span>
-<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>ratio <span class="op">=</span> data[<span class="st">"Na"</span>] <span class="op">/</span> data[<span class="st">"K"</span>]</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>is_y <span class="op">=</span> y <span class="op">==</span> <span class="st">"drugY"</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"smallest Na/K for drugY: </span><span class="sc">{</span>ratio[is_y]<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2f}</span><span class="ss">, "</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"largest for the other drugs: </span><span class="sc">{</span>ratio[<span class="op">~</span>is_y]<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.6</span>))</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>ax.scatter(data.loc[<span class="op">~</span>is_y, <span class="st">"K"</span>], data.loc[<span class="op">~</span>is_y, <span class="st">"Na"</span>], color<span class="op">=</span>GREY, s<span class="op">=</span><span class="dv">20</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="st">"other drugs"</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>ax.scatter(data.loc[is_y, <span class="st">"K"</span>], data.loc[is_y, <span class="st">"Na"</span>], color<span class="op">=</span>BLUE, s<span class="op">=</span><span class="dv">20</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>           label<span class="op">=</span><span class="st">"drugY"</span>)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>k_line <span class="op">=</span> np.array([data[<span class="st">"Na"</span>].<span class="bu">min</span>(), data[<span class="st">"Na"</span>].<span class="bu">max</span>()]) <span class="op">/</span> <span class="dv">15</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>ax.plot(k_line, <span class="dv">15</span> <span class="op">*</span> k_line, color<span class="op">=</span>ORANGE, lw<span class="op">=</span><span class="fl">1.5</span>, label<span class="op">=</span><span class="st">"Na = 15 K"</span>)</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"K (potassium)"</span>, ylabel<span class="op">=</span><span class="st">"Na (sodium)"</span>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>ax.set_xticks([<span class="fl">0.02</span>, <span class="fl">0.03</span>, <span class="fl">0.04</span>, <span class="fl">0.05</span>, <span class="fl">0.06</span>, <span class="fl">0.07</span>, <span class="fl">0.08</span>])</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>ax.spines[[<span class="st">"top"</span>, <span class="st">"right"</span>]].set_visible(<span class="va">False</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">9</span>, loc<span class="op">=</span><span class="st">"lower center"</span>,</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>          bbox_to_anchor<span class="op">=</span>(<span class="fl">0.5</span>, <span class="fl">1.0</span>), ncols<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>plt.savefig(<span class="st">"thumbnail.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>smallest Na/K for drugY: 15.02, largest for the other drugs: 14.64</code></pre>
@@ -935,20 +879,26 @@ epsilon added to every variance: 2.72e-07, smallest variance of K: 7.72e-05</cod
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="index_files/figure-html/cell-12-output-2.png" width="664" height="335" class="figure-img"></p>
+<p><img src="index_files/figure-html/cell-9-output-2.png" width="664" height="335" class="figure-img"></p>
 <figcaption>drugY is every patient above the line Na = 15 K. Naive Bayes looks at Na and K one at a time, so it cannot draw a slanted line.</figcaption>
 </figure>
 </div>
 </div>
 </div>
 <p>Given the class, <code>Na</code> and <code>K</code> are strongly dependent, which is exactly what the model assumes away. The model does not need to change. The feature does:</p>
-<div id="b8470e77" class="cell" data-execution_count="12">
+<div id="74784cd9" class="cell" data-execution_count="9">
 <details open="" class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>X_ratio <span class="op">=</span> X.drop(columns<span class="op">=</span>[<span class="st">"Na"</span>, <span class="st">"K"</span>]).assign(Na_to_K<span class="op">=</span>ratio)</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>with_ratio <span class="op">=</span> evaluate(NaiveBayes, X_ratio)</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Na/K as one feature: training </span><span class="sc">{</span>with_ratio[<span class="st">'training'</span>]<span class="sc">:.3f}</span><span class="ss">, "</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"cross-validation </span><span class="sc">{</span>with_ratio[<span class="st">'cross-validation'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluate(make_model, features):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    train <span class="op">=</span> make_model().fit(features, y).score(features, y)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    cv <span class="op">=</span> [accuracy(y, cross_val_predict(make_model, features, y, seed<span class="op">=</span>s))</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> s <span class="kw">in</span> SEEDS]</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"training"</span>: train, <span class="st">"cross-validation"</span>: np.mean(cv)}</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>X_ratio <span class="op">=</span> X.drop(columns<span class="op">=</span>[<span class="st">"Na"</span>, <span class="st">"K"</span>]).assign(Na_to_K<span class="op">=</span>ratio)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>with_ratio <span class="op">=</span> evaluate(NaiveBayes, X_ratio)</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Na/K as one feature: training </span><span class="sc">{</span>with_ratio[<span class="st">'training'</span>]<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"cross-validation </span><span class="sc">{</span>with_ratio[<span class="st">'cross-validation'</span>]<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Na/K as one feature: training 0.990, cross-validation 0.963</code></pre>

@@ -66,7 +66,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="../../../site_libs/quarto-nav/headroom.min.js"></script>
 <script src="../../../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../../../site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -115,12 +115,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
-<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-1Q6R8MYM7V"></script>
 
+<script type="text/javascript">
 
-
-<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
-
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-1Q6R8MYM7V', { 'anonymize_ip': true});
+</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -385,11 +388,6 @@ window.Quarto = {
   <li><a href="#the-maths" id="toc-the-maths" class="nav-link" data-scroll-target="#the-maths">The maths</a></li>
   <li><a href="#the-implementation" id="toc-the-implementation" class="nav-link" data-scroll-target="#the-implementation">The implementation</a></li>
   <li><a href="#check-against-scikit-learn" id="toc-check-against-scikit-learn" class="nav-link" data-scroll-target="#check-against-scikit-learn">Check against scikit-learn</a></li>
-  <li><a href="#what-i-got-wrong-the-first-time" id="toc-what-i-got-wrong-the-first-time" class="nav-link" data-scroll-target="#what-i-got-wrong-the-first-time">What I got wrong the first time</a>
-  <ul class="collapse">
-  <li><a href="#i-compared-on-an-unscaled-table" id="toc-i-compared-on-an-unscaled-table" class="nav-link" data-scroll-target="#i-compared-on-an-unscaled-table">I compared on an unscaled table</a></li>
-  <li><a href="#i-ran-each-initialisation-once-without-a-seed" id="toc-i-ran-each-initialisation-once-without-a-seed" class="nav-link" data-scroll-target="#i-ran-each-initialisation-once-without-a-seed">I ran each initialisation once, without a seed</a></li>
-  </ul></li>
   <li><a href="#what-you-only-learn-by-writing-it-yourself" id="toc-what-you-only-learn-by-writing-it-yourself" class="nav-link" data-scroll-target="#what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</a></li>
   <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
   </ul>
@@ -509,7 +507,7 @@ window.Quarto = {
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> centroids, labels, inertia(X, centroids, labels)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>KMeans</code> class calls this <code>n_init</code> times from different starts and keeps the run with the lowest inertia. One thing the formulas do not mention: a cluster can end up with no points, and the mean of zero points is <code>0 / 0</code>. The package moves such a centroid onto the point that is farthest from its own centroid.</p>
 <p>Now the data. The Boston housing table has 506 census tracts. It is an old teaching dataset with a known ethical problem (the column <code>B</code>). The repository README has a note on the data. I cluster on 13 columns, take <code>log1p</code> of the four skewed ones, and standardise. The median home value <code>MEDV</code> is held out.</p>
-<div id="89cdfe54" class="cell" data-execution_count="1">
+<div id="ab3c56f7" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -533,7 +531,7 @@ window.Quarto = {
 </div>
 </div>
 <p>The two steps are plain functions, so the loop can be written out by hand, from 3 random rows:</p>
-<div id="874a0472" class="cell" data-execution_count="2">
+<div id="893f518c" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>centroids <span class="op">=</span> initialize_centroids(X, <span class="dv">3</span>, method<span class="op">=</span><span class="st">"random"</span>, rng<span class="op">=</span><span class="dv">0</span>)</span>
@@ -556,7 +554,7 @@ iteration 14  J =  3236.34  largest move = 0.00000</code></pre>
 </div>
 </div>
 <p>The inertia falls fast and then settles. Here is the same thing for six different random starts:</p>
-<div id="9ba373a6" class="cell" data-execution_count="3">
+<div id="49554d63" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">7.2</span>, <span class="fl">3.4</span>))</span>
@@ -597,7 +595,7 @@ inertia went up anywhere: False</code></pre>
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
 <p>Each implementation uses its own k-means++ and its own random numbers, so the starts differ. The best of 20 restarts should still be the same solution.</p>
-<div id="8c21b2ca" class="cell" data-execution_count="4">
+<div id="fa8737c3" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans <span class="im">as</span> SkKMeans</span>
@@ -630,139 +628,11 @@ my restarts that reached this inertia: 8 of 20</code></pre>
 </div>
 <p>Same inertia, same sizes, an adjusted Rand index of 1 (identical partitions), and centroids equal up to rounding error.</p>
 </section>
-<section id="what-i-got-wrong-the-first-time" class="level2">
-<h2 class="anchored" data-anchor-id="what-i-got-wrong-the-first-time">What I got wrong the first time</h2>
-<section id="i-compared-on-an-unscaled-table" class="level3">
-<h3 class="anchored" data-anchor-id="i-compared-on-an-unscaled-table">I compared on an unscaled table</h3>
-<p>A squared distance is a sum over features, so a feature measured in hundreds outweighs one measured in tenths. Nothing warned me here: k-means runs happily on any numbers.</p>
-<div id="9a3e70ef" class="cell" data-execution_count="5">
-<details open="" class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> (X_df.var(ddof<span class="op">=</span><span class="dv">0</span>) <span class="op">/</span> X_df.var(ddof<span class="op">=</span><span class="dv">0</span>).<span class="bu">sum</span>()).sort_values()</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">7.2</span>, <span class="fl">3.6</span>))</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>ax.barh(share.index, share <span class="op">*</span> <span class="dv">100</span>, color<span class="op">=</span><span class="st">"#3b6ea5"</span>)</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax.axvline(<span class="dv">100</span> <span class="op">/</span> <span class="bu">len</span>(share), color<span class="op">=</span><span class="st">"#9aa5b1"</span>, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Share of total variance (%)"</span>,</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>       title<span class="op">=</span><span class="st">"Without scaling, TAX and B decide almost every distance"</span>)</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>ax.spines[[<span class="st">"top"</span>, <span class="st">"right"</span>]].set_visible(<span class="va">False</span>)</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>unscaled <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">3</span>, n_init<span class="op">=</span><span class="dv">20</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>unscaled.fit(raw[features].to_numpy(dtype<span class="op">=</span><span class="bu">float</span>))</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>ari <span class="op">=</span> adjusted_rand_score(ours.labels_, unscaled.labels_)</span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((share.sort_values(ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">3</span>) <span class="op">*</span> <span class="dv">100</span>).<span class="bu">round</span>(<span class="dv">1</span>).to_string())</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"sizes without scaling:"</span>, np.bincount(unscaled.labels_))</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"adjusted Rand index against the scaled clustering: </span><span class="sc">{</span>ari<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>TAX    75.4
-B      22.1
-AGE     2.1
-sizes without scaling: [366 102  38]
-adjusted Rand index against the scaled clustering: 0.396</code></pre>
-</div>
-<div class="cell-output cell-output-display">
-<div class="quarto-figure quarto-figure-center">
-<figure class="figure">
-<p><img src="index_files/figure-html/cell-6-output-2.png" width="684" height="336" class="figure-img"></p>
-<figcaption>Share of the total variance per feature before scaling. After standardising, every feature has the same share, 1/13.</figcaption>
-</figure>
-</div>
-</div>
-</div>
-<p><code>TAX</code> holds 75.4% of the variance and <code>B</code> 22.1%. The other eleven columns share what is left. Without scaling the clusters are 366 / 102 / 38 tracts instead of 131 / 221 / 154, and the agreement with the scaled clustering is 0.396, where 1 is identical and 0 is chance. My comparison of initialisation methods ran on a table like this, so it was mostly a comparison on two columns.</p>
-</section>
-<section id="i-ran-each-initialisation-once-without-a-seed" class="level3">
-<h3 class="anchored" data-anchor-id="i-ran-each-initialisation-once-without-a-seed">I ran each initialisation once, without a seed</h3>
-<p>I compared random and farthest-point starts with one run each. Both printed the same WCSS, and the result changed every time I ran the notebook. One run gives one number, and one number looks like an answer. Now every run has a seed, and the comparison uses 200 single runs per method.</p>
-<div id="c64e5989" class="cell" data-execution_count="6">
-<details open="" class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>INITS <span class="op">=</span> [<span class="st">"random"</span>, <span class="st">"farthest"</span>, <span class="st">"k-means++"</span>]</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>runs <span class="op">=</span> {}</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> init <span class="kw">in</span> INITS:</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    models <span class="op">=</span> [KMeans(n_clusters<span class="op">=</span><span class="dv">3</span>, init<span class="op">=</span>init, n_init<span class="op">=</span><span class="dv">1</span>, random_state<span class="op">=</span>seed).fit(X)</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>              <span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">200</span>)]</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    runs[init] <span class="op">=</span> np.array([m.inertia_ <span class="cf">for</span> m <span class="kw">in</span> models])</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> <span class="bu">min</span>(J.<span class="bu">min</span>() <span class="cf">for</span> J <span class="kw">in</span> runs.values())</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">7.2</span>, <span class="fl">3.4</span>))</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>jitter <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pos, init <span class="kw">in</span> <span class="bu">enumerate</span>(INITS):</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    J <span class="op">=</span> runs[init]</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    ax.scatter(pos <span class="op">+</span> jitter.uniform(<span class="op">-</span><span class="fl">0.22</span>, <span class="fl">0.22</span>, <span class="bu">len</span>(J)), J, s<span class="op">=</span><span class="dv">9</span>,</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>               alpha<span class="op">=</span><span class="fl">0.45</span>, color<span class="op">=</span><span class="st">"#3b6ea5"</span>, lw<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    ax.hlines(np.median(J), pos <span class="op">-</span> <span class="fl">0.3</span>, pos <span class="op">+</span> <span class="fl">0.3</span>, color<span class="op">=</span><span class="st">"#c9733a"</span>, lw<span class="op">=</span><span class="fl">1.5</span>)</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>ax.set_xticks(<span class="bu">range</span>(<span class="dv">3</span>), INITS)</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">"Final inertia J"</span>, ylim<span class="op">=</span>(<span class="dv">3150</span>, <span class="dv">3650</span>),</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>       title<span class="op">=</span><span class="st">"One k-means++ run, at 5932, is above the chart"</span>)</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>ax.spines[[<span class="st">"top"</span>, <span class="st">"right"</span>]].set_visible(<span class="va">False</span>)</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"median J"</span>: {i: np.median(J) <span class="cf">for</span> i, J <span class="kw">in</span> runs.items()},</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"worst J"</span>: {i: J.<span class="bu">max</span>() <span class="cf">for</span> i, J <span class="kw">in</span> runs.items()},</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"within 0.1</span><span class="sc">% o</span><span class="st">f best (%)"</span>:</span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>        {i: <span class="dv">100</span> <span class="op">*</span> np.mean(J <span class="op">&lt;=</span> best <span class="op">*</span> <span class="fl">1.001</span>) <span class="cf">for</span> i, J <span class="kw">in</span> runs.items()},</span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>}).<span class="bu">round</span>(<span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-display" data-execution_count="6">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">median J</th>
-<th data-quarto-table-cell-role="th">worst J</th>
-<th data-quarto-table-cell-role="th">within 0.1% of best (%)</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">random</th>
-<td>3230.7</td>
-<td>3552.4</td>
-<td>40.0</td>
-</tr>
-<tr class="even">
-<th data-quarto-table-cell-role="th">farthest</th>
-<td>3506.2</td>
-<td>3585.3</td>
-<td>5.5</td>
-</tr>
-<tr class="odd">
-<th data-quarto-table-cell-role="th">k-means++</th>
-<td>3230.7</td>
-<td>5931.8</td>
-<td>38.5</td>
-</tr>
-</tbody>
-</table>
-
-</div>
-<p>Final inertia of 200 single runs per initialisation, k = 3. Each dot is one run, the line is the median.</p>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="index_files/figure-html/cell-7-output-2.png" width="683" height="316" class="figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>With 200 runs the methods do separate. Random rows and k-means++ end within 0.1% of the best solution in 40.0% and 38.5% of runs. The farthest-point rule gets there in 5.5%, and its median run ends at 3506 instead of 3231.</p>
-</section>
-</section>
 <section id="what-you-only-learn-by-writing-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
-<p><strong>The objective is a contract.</strong> Everything the algorithm does follows from <span class="math inline">\(J\)</span>. If you measure something else, you can rank solutions backwards.</p>
-<p><strong>“Converged” does not mean “best”.</strong> In the first chart, the run that ended at 3548 stopped for the same reason as the run that ended at 3222: nothing moved. Only a second run can tell you the first one was poor.</p>
-<p><strong>Restarts matter more than a clever start, on this data.</strong> K-means++ was no better than random rows here, and its worst run ended at 5932 with clusters of 10 / 471 / 25. The README traces it to <code>CHAS</code>, a 0/1 column that is 1 for only 35 tracts: two starting centroids landed among those and kept them. Inside <code>fit</code>, only 8 of my 20 restarts reached the best inertia. That is what <code>n_init</code> is for.</p>
-<p><strong>Scaling is a modelling decision the library will not make for you.</strong> <code>KMeans().fit(X)</code> accepts the unscaled table and returns clusters that follow <code>TAX</code> and <code>B</code>.</p>
-<p>A caution: this is a small teaching dataset with no sharply separated groups. In the README both the inertia drop and the silhouette favour <span class="math inline">\(k = 2\)</span>. Keeping <span class="math inline">\(k = 3\)</span> from my first version is a judgement call.</p>
+<p><strong>“Converged” does not mean “best”.</strong> In the chart above, the run that ended at 3548 stopped for the same reason as the run that ended at 3222: nothing moved. Only a second run can tell you the first one was poor.</p>
+<p><strong>Restarts matter.</strong> Inside <code>fit</code>, only 8 of my 20 restarts reached the best inertia. That is what <code>n_init</code> is for.</p>
+<p>A caution: this is a small teaching dataset with no sharply separated groups. In the README both the inertia drop and the silhouette favour <span class="math inline">\(k = 2\)</span>. Keeping <span class="math inline">\(k = 3\)</span> is a judgement call.</p>
 </section>
 <section id="the-code" class="level2">
 <h2 class="anchored" data-anchor-id="the-code">The code</h2>
