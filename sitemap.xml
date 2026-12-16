@@ -33,15 +33,7 @@
     <lastmod>2026-12-15T07:52:32.000Z</lastmod>
   </url>
   <url>
-    <loc>https://jovanailin.github.io/research.html</loc>
-    <lastmod>2026-12-16T09:24:16.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.github.io/learn.html</loc>
-    <lastmod>2026-12-08T12:04:18.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.github.io/index.html</loc>
+    <loc>https://jovanailin.github.io/about.html</loc>
     <lastmod>2026-12-16T09:25:57.000Z</lastmod>
   </url>
   <url>
@@ -49,8 +41,16 @@
     <lastmod>2026-12-08T12:52:40.000Z</lastmod>
   </url>
   <url>
-    <loc>https://jovanailin.github.io/about.html</loc>
+    <loc>https://jovanailin.github.io/index.html</loc>
     <lastmod>2026-12-16T09:25:57.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.github.io/learn.html</loc>
+    <lastmod>2026-12-08T12:04:18.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.github.io/research.html</loc>
+    <lastmod>2026-12-16T09:24:16.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.github.io/posts/learn/02-from-scratch/index.html</loc>
@@ -58,7 +58,7 @@
   </url>
   <url>
     <loc>https://jovanailin.github.io/posts/learn/04-naive-bayes/index.html</loc>
-    <lastmod>2026-12-08T12:36:11.000Z</lastmod>
+    <lastmod>2026-12-16T13:27:54.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.github.io/posts/learn/06-adaboost/index.html</loc>

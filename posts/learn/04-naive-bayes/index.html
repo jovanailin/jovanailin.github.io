@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="Bayes’ rule with the independence assumption, written in NumPy and checked against scikit-learn. My first version scored 100% on its training rows and was worse than guessing on new ones.">
+<meta name="description" content="Bayes’ rule with the independence assumption, written in NumPy and checked against scikit-learn.">
 
 <title>Naive Bayes from scratch in Python with NumPy – Jovana Ilin</title>
 <style>
@@ -154,7 +154,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Naive Bayes from scratch in Python with NumPy – Jovana Ilin">
-<meta property="og:description" content="Bayes’ rule with the independence assumption, written in NumPy and checked against scikit-learn. My first version scored 100% on its training rows and was worse than guessing on new ones.">
+<meta property="og:description" content="Bayes’ rule with the independence assumption, written in NumPy and checked against scikit-learn.">
 <meta property="og:image" content="https://jovanailin.github.io/posts/learn/04-naive-bayes/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="540">
@@ -407,7 +407,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Bayes’ rule with the independence assumption, written in NumPy and checked against scikit-learn. My first version scored 100% on its training rows and was worse than guessing on new ones.
+    Bayes’ rule with the independence assumption, written in NumPy and checked against scikit-learn.
   </div>
 </div>
 
@@ -446,7 +446,7 @@ window.Quarto = {
 <p>You will probably never write Naive Bayes by hand at work. A library does it, and now AI writes the code that calls the library. That is the reason to know what happens inside: you have to notice when the result is wrong and know which knob to turn. My first version of this project reported 100% accuracy, and nothing in the output told me it was wrong.</p>
 <section id="the-idea" class="level2">
 <h2 class="anchored" data-anchor-id="the-idea">The idea</h2>
-<p>For every class, ask how likely this row would be if it belonged to that class, and weigh the answer by how common the class is. To make that possible to estimate from a small table, pretend that the features are independent of each other once the class is known. Then fitting is counting and averaging, and predicting is adding a few numbers.</p>
+<p>For every class, ask how likely this row would be if it belonged to that class, and weigh the answer by how common the class is. To make that possible to estimate from a small table, pretend that the features are independent of each other once the class is known.</p>
 </section>
 <section id="the-maths" class="level2">
 <h2 class="anchored" data-anchor-id="the-maths">The maths</h2>
@@ -478,7 +478,7 @@ window.Quarto = {
 </section>
 <section id="the-implementation" class="level2">
 <h2 class="anchored" data-anchor-id="the-implementation">The implementation</h2>
-<p>This is the core of <a href="https://github.com/jovanailin/naivebayes/blob/master/src/naive_bayes/model.py"><code>model.py</code></a>, with the input checks removed. <code>X</code> is a DataFrame, <code>y</code> a Series of labels, <code>classes</code> the sorted labels.</p>
+<p>This is the core of <a href="https://github.com/jovanailin/naivebayes/blob/master/src/naive_bayes/model.py"><code>model.py</code></a>. <code>X</code> is a DataFrame, <code>y</code> a Series of labels, <code>classes</code> the sorted labels.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_sum_exp(a, axis<span class="op">=-</span><span class="dv">1</span>):</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> np.<span class="bu">max</span>(a, axis<span class="op">=</span>axis, keepdims<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> m <span class="op">+</span> np.log(np.<span class="bu">sum</span>(np.exp(a <span class="op">-</span> m), axis<span class="op">=</span>axis, keepdims<span class="op">=</span><span class="va">True</span>))</span>
@@ -510,9 +510,8 @@ window.Quarto = {
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>mean, variance <span class="op">=</span> theta.to_numpy()[<span class="va">None</span>], var.to_numpy()[<span class="va">None</span>]</span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>jll <span class="op">+=</span> gaussian_log_pdf(x, mean, variance).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">2</span>)</span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>log_posterior <span class="op">=</span> jll <span class="op">-</span> log_sum_exp(jll, axis<span class="op">=</span><span class="dv">1</span>)[:, <span class="va">None</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>There is no loop that improves anything. The model is a few tables.</p>
 <p>Now the data. The table has 200 patients and the task is to predict which of five drugs each one was given. It is a small synthetic teaching dataset in which the drug follows a few deterministic rules, so the accuracies below say how well the model recovers those rules and nothing about medicine.</p>
-<div id="b9e4fdf6" class="cell" data-execution_count="1">
+<div id="afc4876e" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -569,7 +568,7 @@ window.Quarto = {
 </div>
 </div>
 <p><code>Sex</code>, <code>BP</code> and <code>Cholesterol</code> are categories. <code>Age</code>, <code>Na</code> (sodium) and <code>K</code> (potassium) are numbers, and <code>Na</code> and <code>K</code> have 200 distinct values in 200 rows. Remember that.</p>
-<div id="1c9e34f1" class="cell" data-execution_count="2">
+<div id="0f41cae6" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> NaiveBayes(alpha<span class="op">=</span><span class="fl">1.0</span>).fit(X, y)</span>
@@ -640,7 +639,7 @@ window.Quarto = {
 </div>
 <p><code>drugC</code> was never given to a patient with high blood pressure. Without smoothing that zero rules the class out whatever the other features say. With <span class="math inline">\(\alpha = 1\)</span> the cell becomes <span class="math inline">\((0 + 1) / (16 + 3) = 0.0526\)</span>: small, but possible.</p>
 <p>For a numerical column the model keeps one mean and one variance per class. The curve is all it knows about that column.</p>
-<div id="baf335f5" class="cell" data-execution_count="3">
+<div id="8131f270" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="fl">3.3</span>))</span>
@@ -668,7 +667,7 @@ window.Quarto = {
 </div>
 </div>
 <p>Predictions for four new patients. Every row sums to 1.</p>
-<div id="e56e384f" class="cell" data-execution_count="4">
+<div id="06964beb" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>new <span class="op">=</span> pd.read_csv(<span class="ss">f"</span><span class="sc">{</span>REPO<span class="sc">}</span><span class="ss">/drug_new.csv"</span>)</span>
@@ -744,7 +743,7 @@ window.Quarto = {
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
 <p>scikit-learn has no single estimator for a table with both kinds of columns. <code>CategoricalNB</code> handles the categories and <code>GaussianNB</code> the numbers. Both include the prior, so I add their joint log-likelihoods and subtract the log prior once.</p>
-<div id="0631d8fb" class="cell" data-execution_count="5">
+<div id="92005690" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.naive_bayes <span class="im">import</span> CategoricalNB, GaussianNB</span>
@@ -789,7 +788,7 @@ cross-validated accuracy: from scratch 0.8700, scikit-learn 0.8700</code></pre>
 <h2 class="anchored" data-anchor-id="what-i-got-wrong-the-first-time">What I got wrong the first time</h2>
 <p>The first version was one notebook with three functions. These are the three mistakes I learned the most from.</p>
 <p><strong>1. Numbers went through the counting table.</strong> <code>Age</code>, <code>Na</code> and <code>K</code> were counted like <code>Sex</code>. Every <code>Na</code> and <code>K</code> value appears once, with one class, so the table worked as a patient ID. The package can still do it on request, which makes the comparison easy:</p>
-<div id="70212d89" class="cell" data-execution_count="6">
+<div id="0a9855c3" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> evaluate(make_model, features):</span>
@@ -813,7 +812,7 @@ categories only                0.525            0.4665
 categories + normal curves     0.910            0.8700</code></pre>
 </div>
 </div>
-<div id="fd2fa43d" class="cell" data-execution_count="7">
+<div id="981aa382" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -826,7 +825,7 @@ categories + normal curves     0.910            0.8700</code></pre>
 <p>100% on the training rows, 41.65% in cross-validation, below the 45.5% you get by always answering <code>drugY</code>. A new patient has <code>Na</code> and <code>K</code> values that are not in the table, so those columns say nothing, and <code>Age</code> as 57 separate categories is mostly noise. Nothing warned me because the code ran and every number it printed was correct. It was the answer to the wrong question.</p>
 <p><strong>2. I evaluated on the training rows only.</strong> This is why mistake 1 survived. My README reported 100% accuracy, and that number measured memorisation. A perfect score looks like success, so I did not check it. Now the repository has stratified k-fold written from scratch, and the two numbers are always reported side by side. The current model gives up the perfect training score for 91.0%, and keeps 87.0% on unseen patients.</p>
 <p><strong>3. I summed logs and then called <code>exp</code> at the end.</strong> I knew that products underflow, so I added logarithms. Then, as the last line of <code>predict</code>, I turned the sum back with <code>exp</code>. With six features the results were around <span class="math inline">\(10^{-8}\)</span>, which is fine for a float, so nothing looked broken. They also did not sum to 1, so they were not probabilities. To see the real problem, I take three likelihood factors from this data and repeat them, as if the table had many more columns:</p>
-<div id="c09a60c1" class="cell" data-execution_count="8">
+<div id="7e067bab" class="cell" data-execution_count="8">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>first <span class="op">=</span> X.iloc[<span class="dv">0</span>]</span>
@@ -854,7 +853,7 @@ log_sum_exp:         [0.7054 0.2595 0.0351]</code></pre>
 <section id="what-you-only-learn-by-writing-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
 <p><strong>A density is not a probability.</strong> For the first patient, the log density of <code>K</code> under <code>drugY</code> is positive. The density itself is far above 1, because the variance of <code>K</code> is tiny. My first reaction was to look for a bug. There was none.</p>
-<div id="80bf65e4" class="cell" data-execution_count="9">
+<div id="dbe546ec" class="cell" data-execution_count="9">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>k0, mu, var <span class="op">=</span> first[<span class="st">"K"</span>], model.theta_.loc[<span class="st">"drugY"</span>, <span class="st">"K"</span>], model.var_.loc[<span class="st">"drugY"</span>, <span class="st">"K"</span>]</span>
@@ -869,8 +868,8 @@ epsilon added to every variance: 2.72e-07, smallest variance of K: 7.72e-05</cod
 </div>
 </div>
 <p><strong>The variance smoothing of one column depends on the units of another.</strong> To match <code>GaussianNB</code> to fifteen decimals I had to copy its rule: <span class="math inline">\(\varepsilon\)</span> is <span class="math inline">\(10^{-9}\)</span> times the largest variance of any feature. Here that is <code>Age</code>, so the amount above is set by age in years and then added to the variance of <code>K</code>. On this table it is harmless. Without the comparison I would not know the rule exists.</p>
-<p><strong>Smoothing is a knob, and more is not safer.</strong></p>
-<div id="92deae2f" class="cell" data-execution_count="10">
+<p><strong>More smoothing is not safer.</strong></p>
+<div id="00c1e94e" class="cell" data-execution_count="10">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>by_alpha <span class="op">=</span> pd.Series({a: np.mean([</span>
@@ -908,7 +907,7 @@ epsilon added to every variance: 2.72e-07, smallest variance of K: 7.72e-05</cod
 </div>
 <p>In this table the zero counts are real rules, not bad luck, so heavy smoothing washes out information. I keep <span class="math inline">\(\alpha = 1\)</span> as the default because on real data a zero in a small sample usually is bad luck.</p>
 <p><strong>The naive assumption fails in a way you can draw.</strong></p>
-<div id="99265e9a" class="cell" data-execution_count="11">
+<div id="1370e6ad" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>ratio <span class="op">=</span> data[<span class="st">"Na"</span>] <span class="op">/</span> data[<span class="st">"K"</span>]</span>
@@ -943,7 +942,7 @@ epsilon added to every variance: 2.72e-07, smallest variance of K: 7.72e-05</cod
 </div>
 </div>
 <p>Given the class, <code>Na</code> and <code>K</code> are strongly dependent, which is exactly what the model assumes away. The model does not need to change. The feature does:</p>
-<div id="e8fe0100" class="cell" data-execution_count="12">
+<div id="b8470e77" class="cell" data-execution_count="12">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>X_ratio <span class="op">=</span> X.drop(columns<span class="op">=</span>[<span class="st">"Na"</span>, <span class="st">"K"</span>]).assign(Na_to_K<span class="op">=</span>ratio)</span>
