@@ -147,10 +147,10 @@ window.Quarto = {
 <link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="Machine learning from scratch for beginners">
 <meta property="og:description" content="Machine learning, deep learning and AI from the ground up, for people who are just starting.">
-<meta property="og:image" content="https://jovanailin.com/posts/learn/03-linear-regression/thumbnail.png">
+<meta property="og:image" content="https://jovanailin.com/posts/learn/08-convergence-rates/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
-<meta property="og:image:height" content="525">
-<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="600">
+<meta property="og:image:width" content="900">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -370,7 +370,7 @@ window.Quarto = {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(7)</span></div><div class="category" data-category="YWRhYm9vc3Q=">adaboost <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZmVhdHVyZSUyMGVuZ2luZWVyaW5n">feature engineering <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Zmlyc3QlMjBzdGVwcw==">first steps <span class="quarto-category-count">(7)</span></div><div class="category" data-category="ZnJvbSUyMHNjcmF0Y2g=">from scratch <span class="quarto-category-count">(6)</span></div><div class="category" data-category="ay1tZWFucyUyMGNsdXN0ZXJpbmc=">k-means clustering <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bGluZWFyJTIwcmVncmVzc2lvbg==">linear regression <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bmFpdmUlMjBiYXllcw==">naive bayes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmFuZG9tJTIwZm9yZXN0">random forest <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmFsaWRhdGlvbg==">validation <span class="quarto-category-count">(1)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(8)</span></div><div class="category" data-category="YWRhYm9vc3Q=">adaboost <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y29udmVyZ2VuY2U=">convergence <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZmVhdHVyZSUyMGVuZ2luZWVyaW5n">feature engineering <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Zmlyc3QlMjBzdGVwcw==">first steps <span class="quarto-category-count">(8)</span></div><div class="category" data-category="ZnJvbSUyMHNjcmF0Y2g=">from scratch <span class="quarto-category-count">(6)</span></div><div class="category" data-category="ay1tZWFucyUyMGNsdXN0ZXJpbmc=">k-means clustering <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bGluZWFyJTIwcmVncmVzc2lvbg==">linear regression <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bmFpdmUlMjBiYXllcw==">naive bayes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="b3B0aW1pc2F0aW9u">optimisation <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmFuZG9tJTIwZm9yZXN0">random forest <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dmFsaWRhdGlvbg==">validation <span class="quarto-category-count">(1)</span></div></div></div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
@@ -405,7 +405,40 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-default" id="listing-listing">
 <div class="list quarto-listing-default">
-<div class="quarto-post image-right" data-index="0" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNo" data-listing-date-sort="1796598000000" data-listing-file-modified-sort="1797706016000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="2" data-listing-word-count-sort="398">
+<div class="quarto-post image-right" data-index="0" data-categories="Zmlyc3QlMjBzdGVwcyUyQ29wdGltaXNhdGlvbiUyQ2NvbnZlcmdlbmNl" data-listing-date-sort="1797462000000" data-listing-file-modified-sort="1797940179000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="15" data-listing-word-count-sort="2816">
+<div class="thumbnail"><a href="./posts/learn/08-convergence-rates/index.html" class="no-external-icon">
+
+<img loading="lazy" src="./posts/learn/08-convergence-rates/thumbnail.png" class="thumbnail-image">
+
+</a></div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="./posts/learn/08-convergence-rates/index.html" class="no-external-icon">Rates of convergence: linear, superlinear, quadratic and sublinear</a>
+</h3>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('Zmlyc3QlMjBzdGVwcw=='); return false;">first steps</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('b3B0aW1pc2F0aW9u'); return false;">optimisation</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('Y29udmVyZ2VuY2U='); return false;">convergence</div>
+
+</div>
+<div class="listing-description">
+<a href="./posts/learn/08-convergence-rates/index.html" class="no-external-icon">
+<p>How fast does an iterative algorithm get close to its answer?</p>
+</a>
+</div>
+</div>
+<div class="metadata">
+<a href="./posts/learn/08-convergence-rates/index.html" class="no-external-icon">
+<div class="listing-date">
+Dec 17, 2026
+</div>
+</a>
+</div>
+</div>
+<div class="quarto-post image-right" data-index="1" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNo" data-listing-date-sort="1796598000000" data-listing-file-modified-sort="1797940179000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="2" data-listing-word-count-sort="398">
 <div class="thumbnail"><a href="./posts/learn/02-from-scratch/index.html" class="no-external-icon" aria-hidden="true" tabindex="-1">
 
 <div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
@@ -436,7 +469,7 @@ Dec 7, 2026
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="1" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDbGluZWFyJTIwcmVncmVzc2lvbg==" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797706016000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2162">
+<div class="quarto-post image-right" data-index="2" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDbGluZWFyJTIwcmVncmVzc2lvbg==" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797940179000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2162">
 <div class="thumbnail"><a href="./posts/learn/03-linear-regression/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/learn/03-linear-regression/thumbnail.png" class="thumbnail-image">
@@ -469,7 +502,7 @@ Dec 6, 2026
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="2" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDbmFpdmUlMjBiYXllcw==" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797706016000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2204">
+<div class="quarto-post image-right" data-index="3" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDbmFpdmUlMjBiYXllcw==" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797940179000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2204">
 <div class="thumbnail"><a href="./posts/learn/04-naive-bayes/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/learn/04-naive-bayes/thumbnail.png" class="thumbnail-image">
@@ -502,7 +535,7 @@ Dec 6, 2026
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="3" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDay1tZWFucyUyMGNsdXN0ZXJpbmc=" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797706016000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1634">
+<div class="quarto-post image-right" data-index="4" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDay1tZWFucyUyMGNsdXN0ZXJpbmc=" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797940179000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1634">
 <div class="thumbnail"><a href="./posts/learn/05-k-means/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/learn/05-k-means/thumbnail.png" class="thumbnail-image">
@@ -535,7 +568,7 @@ Dec 6, 2026
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="4" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDYWRhYm9vc3Q=" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797706016000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2055">
+<div class="quarto-post image-right" data-index="5" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDYWRhYm9vc3Q=" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797940179000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2055">
 <div class="thumbnail"><a href="./posts/learn/06-adaboost/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/learn/06-adaboost/thumbnail.png" class="thumbnail-image">
@@ -568,7 +601,7 @@ Dec 6, 2026
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="5" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDcmFuZG9tJTIwZm9yZXN0" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797706016000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="19" data-listing-word-count-sort="3668">
+<div class="quarto-post image-right" data-index="6" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2Zyb20lMjBzY3JhdGNoJTJDcmFuZG9tJTIwZm9yZXN0" data-listing-date-sort="1796511600000" data-listing-file-modified-sort="1797940179000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="19" data-listing-word-count-sort="3668">
 <div class="thumbnail"><a href="./posts/learn/07-random-forest/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/learn/07-random-forest/diamond-round-brilliant.jpg" class="thumbnail-image">
@@ -601,7 +634,7 @@ Dec 6, 2026
 </a>
 </div>
 </div>
-<div class="quarto-post image-right" data-index="6" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2ZlYXR1cmUlMjBlbmdpbmVlcmluZyUyQ3ZhbGlkYXRpb24=" data-listing-date-sort="1796425200000" data-listing-file-modified-sort="1797706016000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1774">
+<div class="quarto-post image-right" data-index="7" data-categories="Zmlyc3QlMjBzdGVwcyUyQ2ZlYXR1cmUlMjBlbmdpbmVlcmluZyUyQ3ZhbGlkYXRpb24=" data-listing-date-sort="1796425200000" data-listing-file-modified-sort="1797940179000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1774">
 <div class="thumbnail"><a href="./posts/learn/01-league-rank/index.html" class="no-external-icon">
 
 <img loading="lazy" src="./posts/learn/01-league-rank/top-eleven-league.jpg" class="thumbnail-image">

@@ -1,5 +1,22 @@
 [
   {
+    "listing": "/industry.html",
+    "items": []
+  },
+  {
+    "listing": "/learn.html",
+    "items": [
+      "/posts/learn/08-convergence-rates/index.html",
+      "/posts/learn/02-from-scratch/index.html",
+      "/posts/learn/03-linear-regression/index.html",
+      "/posts/learn/04-naive-bayes/index.html",
+      "/posts/learn/05-k-means/index.html",
+      "/posts/learn/06-adaboost/index.html",
+      "/posts/learn/07-random-forest/index.html",
+      "/posts/learn/01-league-rank/index.html"
+    ]
+  },
+  {
     "listing": "/research.html",
     "items": [
       "/posts/research/03-electricity-load-forecast/index.html",
@@ -11,21 +28,5 @@
       "/posts/research/01-moss-diversity/index.html",
       "/posts/research/02-cnn-image-classification/index.html"
     ]
-  },
-  {
-    "listing": "/learn.html",
-    "items": [
-      "/posts/learn/02-from-scratch/index.html",
-      "/posts/learn/03-linear-regression/index.html",
-      "/posts/learn/04-naive-bayes/index.html",
-      "/posts/learn/05-k-means/index.html",
-      "/posts/learn/06-adaboost/index.html",
-      "/posts/learn/07-random-forest/index.html",
-      "/posts/learn/01-league-rank/index.html"
-    ]
-  },
-  {
-    "listing": "/industry.html",
-    "items": []
   }
 ]

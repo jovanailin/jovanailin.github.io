@@ -2,82 +2,86 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://jovanailin.com/posts/research/08-diffusion-from-scratch/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.com/posts/research/06-arima-from-scratch/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.com/posts/research/04-distributed-admm/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.com/posts/research/02-cnn-image-classification/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
-    <loc>https://jovanailin.com/posts/learn/07-random-forest/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/posts/learn/05-k-means/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/posts/learn/03-linear-regression/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/posts/learn/01-league-rank/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/research.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/learn.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/industry.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/about.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/posts/learn/02-from-scratch/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
-  </url>
-  <url>
-    <loc>https://jovanailin.com/posts/learn/04-naive-bayes/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <loc>https://jovanailin.com/posts/learn/08-convergence-rates/index.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.com/posts/learn/06-adaboost/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/posts/learn/04-naive-bayes/index.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/posts/learn/02-from-scratch/index.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/about.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/industry.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/index.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/learn.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/research.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/posts/learn/01-league-rank/index.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/posts/learn/03-linear-regression/index.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/posts/learn/05-k-means/index.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jovanailin.com/posts/learn/07-random-forest/index.html</loc>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.com/posts/research/01-moss-diversity/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.com/posts/research/03-electricity-load-forecast/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.com/posts/research/05-social-media-addiction/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
   <url>
     <loc>https://jovanailin.com/posts/research/07-lora-from-scratch/index.html</loc>
-    <lastmod>2026-12-19T18:46:56.000Z</lastmod>
+    <lastmod>2026-12-22T11:49:39.000Z</lastmod>
   </url>
 </urlset>
