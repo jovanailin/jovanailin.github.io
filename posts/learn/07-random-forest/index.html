@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="A decision tree asks yes-or-no questions. A random forest grows a hundred different trees and averages their answers. In this post, the algorithms are written by hand and tested against scikit-learn, for learning purposes.">
+<meta name="description" content="Decision tree and random forest, written from scratch in Python and checked against scikit-learn.">
 
 <title>Decision tree and random forest from scratch in Python – Jovana Ilin</title>
 <style>
@@ -157,7 +157,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Decision tree and random forest from scratch in Python – Jovana Ilin">
-<meta property="og:description" content="A decision tree asks yes-or-no questions. A random forest grows a hundred different trees and averages their answers. In this post, the algorithms are written by hand and tested against scikit-learn, for learning purposes.">
+<meta property="og:description" content="Decision tree and random forest, written from scratch in Python and checked against scikit-learn.">
 <meta property="og:image" content="https://jovanailin.com/posts/learn/07-random-forest/diamond-round-brilliant.jpg">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="1352">
@@ -413,7 +413,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    A decision tree asks yes-or-no questions. A random forest grows a hundred different trees and averages their answers. In this post, the algorithms are written by hand and tested against scikit-learn, for learning purposes.
+    Decision tree and random forest, written from scratch in Python and checked against scikit-learn.
   </div>
 </div>
 
@@ -463,7 +463,7 @@ window.Quarto = {
 <blockquote class="blockquote">
 <p>Given a diamond’s size, proportions, color, clarity and price, is its cut premium (Premium or Ideal) or not?</p>
 </blockquote>
-<div id="cf1db046" class="cell" data-execution_count="1">
+<div id="6407ac19" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -585,7 +585,7 @@ features: ['carat', 'depth', 'table', 'color_ord', 'clarity_ord', 'volume', 'log
 <section id="one-tree" class="level2">
 <h2 class="anchored" data-anchor-id="one-tree">One tree</h2>
 <p>First a single tree, grown to different depths. For each depth I compare the accuracy on the training rows with a 5-fold cross-validation on the training rows: each fifth is predicted by a tree grown on the other four fifths.</p>
-<div id="de33f0db" class="cell" data-execution_count="2">
+<div id="f7687275" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>DEPTHS <span class="op">=</span> [<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">8</span>, <span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">15</span>, <span class="dv">20</span>, <span class="va">None</span>]</span>
@@ -631,7 +631,7 @@ full tree: 703 leaves, train accuracy 1.000, CV accuracy 0.767</code></pre>
 </div>
 <p>The full tree has 703 leaves and gets every training row right, but in cross-validation it is the worst of the deep trees. It has learned the training rows, noise included. The best single tree stops at depth 8.</p>
 <p>What does it ask first?</p>
-<div id="07cf39dd" class="cell" data-execution_count="3">
+<div id="0bee5a06" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> dm.DecisionTreeClassifier(max_depth<span class="op">=</span>best_depth).fit(X_train, y_train)</span>
@@ -669,7 +669,7 @@ full tree: 703 leaves, train accuracy 1.000, CV accuracy 0.767</code></pre>
 <section id="the-forest" class="level2">
 <h2 class="anchored" data-anchor-id="the-forest">The forest</h2>
 <p>Now a forest of 200 trees. Each tree tries 3 random features at every split and grows without a depth limit. The forest stores the bootstrap rows of each tree, so the OOB accuracy can be followed as the trees are added:</p>
-<div id="c20a3f23" class="cell" data-execution_count="4">
+<div id="2786906e" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>forest <span class="op">=</span> dm.RandomForestClassifier(<span class="dv">200</span>, max_features<span class="op">=</span><span class="st">"sqrt"</span>, oob_score<span class="op">=</span><span class="va">True</span>,</span>
@@ -713,7 +713,7 @@ OOB accuracy after 1, 10, 50, 200 trees: 0.770, 0.781, 0.830, 0.838</code></pre>
 </div>
 <p>The bootstrap samples contain 63.2% of the rows, as the formula says. With a handful of trees the forest is worse than one good tree, because each of its trees is an unpruned, overfitted one. From about 25 trees on it is better, and after about 100 the model achieves satisfactory results.</p>
 <p>How many features to try per split, and how deep to grow, I chose in the repository with the OOB score alone, without the test set: 5 features per split and a depth limit of 20. The scoreboard, on the 47,840 diamonds that played no part in anything:</p>
-<div id="0b54ff7d" class="cell" data-execution_count="5">
+<div id="374fde66" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>forest <span class="op">=</span> dm.RandomForestClassifier(<span class="dv">100</span>, max_features<span class="op">=</span><span class="dv">5</span>, max_depth<span class="op">=</span><span class="dv">20</span>,</span>
@@ -769,7 +769,7 @@ forest: OOB accuracy 0.835, test accuracy 0.834, unseen accuracy 0.837</code></p
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
 <p>A shallow tree should be identical. A deep one should not always be, and the reason is the following:</p>
-<div id="c2a79e08" class="cell" data-execution_count="6">
+<div id="da155167" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier <span class="im">as</span> SkForest</span>
@@ -810,7 +810,7 @@ forest macro-F1 over 3 seeds: ours 0.807, scikit-learn 0.808</code></pre>
 <section id="what-can-go-wrong" class="level2">
 <h2 class="anchored" data-anchor-id="what-can-go-wrong">What can go wrong</h2>
 <p><strong>1. Reading the training accuracy of a forest.</strong></p>
-<div id="06e8aa9b" class="cell" data-execution_count="7">
+<div id="808dc9e8" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"training accuracy </span><span class="sc">{</span>dm<span class="sc">.</span>accuracy(y_train, forest.predict(X_train))<span class="sc">:.3f}</span><span class="ss">, "</span></span>
@@ -822,7 +822,7 @@ forest macro-F1 over 3 seeds: ours 0.807, scikit-learn 0.808</code></pre>
 </div>
 <p>Each tree has seen about 63% of the training rows, and deep trees remember what they have seen. So the forest’s accuracy on its own training rows says nothing about new data. The OOB accuracy, computed from the trees that did <em>not</em> see each row, does.</p>
 <p><strong>2. Choosing the depth by the test score.</strong> It is tempting to try every depth on the test set and keep the best one:</p>
-<div id="64754865" class="cell" data-execution_count="8">
+<div id="1963896b" class="cell" data-execution_count="8">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>depth_scores <span class="op">=</span> []</span>
@@ -846,7 +846,7 @@ picked by cross-validation: depth 8, test 0.813, unseen 0.819</code></pre>
 </div>
 <p>Depth 15 has the best test score, 0.821. On 47,840 new diamonds it reaches 0.803, worse than depth 8, which cross-validation picked without looking at the test set. The test set has 1,200 rows, so one standard error of its accuracy is about 0.011, and the best of twelve noisy scores is biased upwards.</p>
 <p><strong>3. Reading feature importance as necessity.</strong> The forest can say how much each feature lowered the Gini impurity, summed over all its splits:</p>
-<div id="e5fed202" class="cell" data-execution_count="9">
+<div id="5544c9d7" class="cell" data-execution_count="9">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>importance <span class="op">=</span> pd.Series(forest.feature_importances_, index<span class="op">=</span>FEATURES)</span>

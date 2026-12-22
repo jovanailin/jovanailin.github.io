@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy and checked against scikit-learn.">
+<meta name="description" content="Linear regression, written from scratch in Python and checked against scikit-learn.">
 
 <title>Linear regression from scratch in Python with NumPy – Jovana Ilin</title>
 <style>
@@ -157,7 +157,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Linear regression from scratch in Python with NumPy – Jovana Ilin">
-<meta property="og:description" content="The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy and checked against scikit-learn.">
+<meta property="og:description" content="Linear regression, written from scratch in Python and checked against scikit-learn.">
 <meta property="og:image" content="https://jovanailin.com/posts/learn/03-linear-regression/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="525">
@@ -408,7 +408,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    The cost, the gradient, and two ways to reach the minimum. Written by hand in NumPy and checked against scikit-learn.
+    Linear regression, written from scratch in Python and checked against scikit-learn.
   </div>
 </div>
 
@@ -506,7 +506,7 @@ window.Quarto = {
 <span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        b <span class="op">=</span> b <span class="op">-</span> step <span class="op">*</span> error</span>
 <span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> w, b</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Now the data. Boston housing has 506 rows, 13 features and the target <code>MEDV</code>, the median home value in thousands of dollars. It is an old teaching dataset with a known ethical problem (the column <code>B</code> is built from the share of Black residents); see “A note on the data” in the <a href="https://github.com/jovanailin/linear_regression#a-note-on-the-data">README</a>.</p>
-<div id="d8992cca" class="cell" data-execution_count="1">
+<div id="12732b86" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -539,7 +539,7 @@ normal equation:         test RMSE 4.5540</code></pre>
 </div>
 <p>The normal equation is off by about 4.55 thousand dollars on rows it has not seen. Always predicting the mean is off by 9.36.</p>
 <p>Now gradient descent, first on the raw features and then on the standardised ones (each column minus its mean, divided by its standard deviation).</p>
-<div id="be8aa035" class="cell" data-execution_count="2">
+<div id="f57dba4a" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> with_ones(M):</span>
@@ -582,7 +582,7 @@ alpha 0.35  diverged</code></pre>
 </div>
 </div>
 <p>On the raw features the limit is 6.35e-06, so a harmless-looking 0.01 is more than a thousand times too large and the run blows up. After standardising, the limit is 0.329: a step of 0.3 converges in 678 iterations and 0.35 diverges. Nothing about the model changed. Only the units of the columns did.</p>
-<div id="25d8eda9" class="cell" data-execution_count="3">
+<div id="4972f594" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>BLUE, GREY, ORANGE <span class="op">=</span> <span class="st">"#3b6ea5"</span>, <span class="st">"#9aa5b1"</span>, <span class="st">"#c9733a"</span></span>
@@ -616,7 +616,7 @@ alpha 0.35  diverged</code></pre>
 </section>
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
-<div id="44db1057" class="cell" data-execution_count="4">
+<div id="1c8ae332" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression <span class="im">as</span> SkLinearRegression</span>
@@ -643,7 +643,7 @@ SGD, 200 epochs      test RMSE 4.5542   R^2 0.7618   max weight difference 7.9e-
 </div>
 </div>
 <p>The normal equation agrees with scikit-learn to about 13 decimal places (the largest weight difference is 1.2e-14). Batch gradient descent with a step of 0.1 stops after 2,044 iterations with the same test RMSE. SGD with a shrinking step, <code>0.01 / (1 + 0.1 * epoch)</code>, is close after 200 passes but not identical: a single row’s gradient is noisy.</p>
-<div id="0115fa34" class="cell" data-execution_count="5">
+<div id="f9b91553" class="cell" data-execution_count="5">
 <div class="cell-output cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -656,7 +656,7 @@ SGD, 200 epochs      test RMSE 4.5542   R^2 0.7618   max weight difference 7.9e-
 </section>
 <section id="what-you-only-learn-by-writing-it-yourself" class="level2">
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
-<div id="2745b07e" class="cell" data-execution_count="6">
+<div id="7707ec5b" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>slow <span class="op">=</span> runs[<span class="fl">0.01</span>]</span>
