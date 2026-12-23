@@ -454,7 +454,7 @@ window.Quarto = {
 <li><strong>The secant method</strong>: Newton’s step with <span class="math inline">\(f''(x_k)\)</span> replaced by the slope of <span class="math inline">\(f'\)</span> between the last two guesses, <span class="math inline">\(\big(f'(x_k) - f'(x_{k-1})\big)/(x_k - x_{k-1})\)</span>. It needs no second derivative.</li>
 </ul>
 <p>Both versions of gradient descent and Newton’s method start from <span class="math inline">\(x_0 = 2\)</span>, and the secant method from <span class="math inline">\(x_0 = 1\)</span> and <span class="math inline">\(x_1 = 2\)</span>.</p>
-<div id="211e25a3" class="cell" data-execution_count="1">
+<div id="e77fedf0" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -530,11 +530,11 @@ Newton               5.9e-01  8.6e-02  2.5e-03  2.1e-06  1.6e-12  0.0e+00  2.2e-
 <h2 class="anchored" data-anchor-id="linear-convergence">Linear convergence</h2>
 <p>The basic question is: by what factor does one step shrink the error? A sequence converges <strong>linearly</strong> if the ratio of two consecutive errors has a limit between 0 and 1:</p>
 <p><span class="math display">\[\lim_{k \to \infty} \frac{e_{k+1}}{e_k} = \mu, \qquad \mu \in (0, 1).\]</span></p>
-<p>It is often stated as an inequality instead: there is a <span class="math inline">\(\mu \in (0, 1)\)</span> such that <span class="math inline">\(e_{k+1} \le \mu\, e_k\)</span> for all <span class="math inline">\(k\)</span> large enough. Either way, from some point on, every step multiplies the error by about <span class="math inline">\(\mu\)</span>.</p>
+<p>Some books use an inequality in place of the limit: <span class="math inline">\(e_{k+1} \le \mu\, e_k\)</span> for a fixed <span class="math inline">\(\mu &lt; 1\)</span> and every <span class="math inline">\(k\)</span> from some step <span class="math inline">\(K\)</span> on. The idea is the same in both versions: after a while, each step cuts the error by roughly the same factor <span class="math inline">\(\mu\)</span>.</p>
 <p>Gradient descent with a fixed learning rate is linear. Near the minimum, <span class="math inline">\(f'\)</span> is almost a straight line through zero, <span class="math inline">\(f'(x_k) \approx f''(x^*)\,(x_k - x^*)\)</span>, so one step gives</p>
 <p><span class="math display">\[x_{k+1} - x^* \approx \big(1 - \alpha f''(x^*)\big)\,(x_k - x^*).\]</span></p>
 <p>Here <span class="math inline">\(\mu = |1 - 0.1 \cdot 2\sqrt{2}| = 0.717\)</span>. It is the same factor <span class="math inline">\(1 - \alpha\lambda\)</span> as in <a href="../../../posts/learn/03-linear-regression/index.html">linear regression</a>, where <span class="math inline">\(\lambda\)</span> is an eigenvalue of the Hessian, the matrix of second derivatives.</p>
-<div id="9f752544" class="cell" data-execution_count="2">
+<div id="ac56b531" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>e <span class="op">=</span> errors[<span class="st">"GD, fixed rate"</span>]</span>
@@ -556,7 +556,7 @@ Newton               5.9e-01  8.6e-02  2.5e-03  2.1e-06  1.6e-12  0.0e+00  2.2e-
 <p>Newton’s method converges quadratically near a minimum where <span class="math inline">\(f'' \neq 0\)</span>. For this problem it can be checked exactly:</p>
 <p><span class="math display">\[x_{k+1} - \sqrt{2} = x_k - \frac{x_k^2 - 2}{2x_k} - \sqrt{2} = \frac{(x_k - \sqrt{2})^2}{2x_k},\]</span></p>
 <p>so <span class="math inline">\(e_{k+1} = e_k^2 / (2x_k)\)</span>, and <span class="math inline">\(M\)</span> is about <span class="math inline">\(1/(2\sqrt{2}) = 0.354\)</span>.</p>
-<div id="7a5f9cca" class="cell" data-execution_count="3">
+<div id="d59f38db" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>e <span class="op">=</span> errors[<span class="st">"Newton"</span>]</span>
@@ -578,13 +578,13 @@ k = 4   e = 1.6e-12   e[k+1] / e[k]^2 = 0.000</code></pre>
 <h2 class="anchored" data-anchor-id="superlinear-convergence">Superlinear convergence</h2>
 <p>Between linear and quadratic there is a whole range. A sequence converges <strong>superlinearly</strong> if</p>
 <p><span class="math display">\[\frac{e_{k+1}}{e_k} \to 0.\]</span></p>
-<p>Every step still shrinks the error by some factor, but that factor itself goes to zero. Superlinear convergence implies linear convergence, and quadratic convergence implies superlinear: if <span class="math inline">\(e_{k+1} \le M e_k^2\)</span>, then <span class="math inline">\(e_{k+1}/e_k \le M e_k \to 0\)</span>. So each class is faster than the one before.</p>
+<p>Every step still shrinks the error by some factor, but that factor itself goes to zero. The classes are nested. A ratio that tends to 0 eventually stays below any <span class="math inline">\(\mu &lt; 1\)</span>, so a superlinear sequence also meets the inequality form of linear convergence. A quadratic sequence is superlinear: if <span class="math inline">\(e_{k+1} \le M e_k^2\)</span>, then <span class="math inline">\(e_{k+1}/e_k \le M e_k \to 0\)</span>. So each class is faster than the one before.</p>
 <p>A finer scale is the <strong>order of convergence</strong>. A sequence converges with order <span class="math inline">\(p &gt; 1\)</span> if there is an <span class="math inline">\(M &gt; 0\)</span> such that</p>
 <p><span class="math display">\[\lim_{k \to \infty} \frac{e_{k+1}}{e_k^{\,p}} = M.\]</span></p>
 <p>Order 2 is quadratic convergence and order 3 is cubic. With <span class="math inline">\(p = 1\)</span> and <span class="math inline">\(M &lt; 1\)</span>, the same formula is linear convergence. The secant method has <span class="math inline">\(p = (1 + \sqrt{5})/2 \approx 1.618\)</span>, the golden ratio. The reason is that its error behaves like <span class="math inline">\(e_{k+1} \approx C\, e_k\, e_{k-1}\)</span>: each error is roughly the product of the two before it, so the exponents grow like the Fibonacci numbers.</p>
 <p>The order can be estimated from three consecutive errors. If <span class="math inline">\(e_{k+1} \approx M e_k^{\,p}\)</span> and <span class="math inline">\(e_k \approx M e_{k-1}^{\,p}\)</span>, dividing and taking logarithms gives</p>
 <p><span class="math display">\[p \approx \frac{\log(e_{k+1}/e_k)}{\log(e_k/e_{k-1})}.\]</span></p>
-<div id="2fe4ff69" class="cell" data-execution_count="4">
+<div id="f6285c7a" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> order_estimates(e):</span>
@@ -609,7 +609,7 @@ GD, fixed rate, last three: [1. 1. 1.]</code></pre>
 <p><span class="math display">\[\frac{e_{k+1}}{e_k} \to 1.\]</span></p>
 <p>Every step still makes progress, but less and less. Errors that fall like <span class="math inline">\(1/k\)</span> or <span class="math inline">\(1/\sqrt{k}\)</span> are sublinear. On a logarithmic scale they are curves that keep flattening.</p>
 <p>Gradient descent with the shrinking rate <span class="math inline">\(\alpha_k = 0.25/(k+1)\)</span> is sublinear. Near the minimum one step multiplies the error by about <span class="math inline">\(1 - 2\sqrt{2} \cdot 0.25/(k+1)\)</span>, a factor that tends to 1. Multiplied over many steps, this gives <span class="math inline">\(e_k \approx C\,k^{-0.71}\)</span>. To gain one more decimal, the number of steps has to grow by a factor of <span class="math inline">\(10^{1/0.71} \approx 26\)</span>. In the table at the end, it needs 23 steps to bring the error below <span class="math inline">\(10^{-2}\)</span> and 15,504 to bring it below <span class="math inline">\(10^{-4}\)</span>, about <span class="math inline">\(26^2\)</span> times more.</p>
-<div id="86f30e7d" class="cell" data-execution_count="5">
+<div id="95721446" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>e <span class="op">=</span> errors[<span class="st">"GD, shrinking rate"</span>]</span>
@@ -630,7 +630,7 @@ k = 39   e[k+1] / e[k] = 0.982</code></pre>
 <p>All the definitions so far compare the error with the one before it, through the ratio <span class="math inline">\(e_{k+1}/e_k\)</span>. That is why they are also called <strong>Q-convergence</strong>, from <em>quotient</em>: Q-linear, Q-superlinear, Q-quadratic. They don’t take into account an algorithm whose error does not fall at every step.</p>
 <p>Take an algorithm that makes progress only on every second step, and there divides the error by 4:</p>
 <p><span class="math display">\[e_k = 4^{-\lfloor k/2 \rfloor}: \qquad 1,\ 1,\ \tfrac14,\ \tfrac14,\ \tfrac1{16},\ \tfrac1{16},\ \dots\]</span></p>
-<div id="12b5f09d" class="cell" data-execution_count="6">
+<div id="23a1f899" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>e <span class="op">=</span> <span class="fl">4.0</span> <span class="op">**</span> <span class="op">-</span>(np.arange(N <span class="op">+</span> <span class="dv">1</span>) <span class="op">//</span> <span class="dv">2</span>)</span>
@@ -646,7 +646,7 @@ k = 39   e[k+1] / e[k] = 0.982</code></pre>
 <p>An equivalent condition is easier to check: there are numbers <span class="math inline">\(B &gt; 0\)</span> and <span class="math inline">\(\rho \in (0, 1)\)</span> such that</p>
 <p><span class="math display">\[e_k \le B \rho^k \quad \text{for every } k.\]</span></p>
 <p>Here <span class="math inline">\(B = 2\)</span> and <span class="math inline">\(\rho = 1/2\)</span> work: the bound <span class="math inline">\(2 \cdot 2^{-k}\)</span> equals the error at every odd step and is twice the error at every even step. Taking the <span class="math inline">\(k\)</span>-th root of both sides gives <span class="math inline">\(e_k^{1/k} \le B^{1/k} \rho \to \rho\)</span>. So the <span class="math inline">\(k\)</span>-th root of the error measures the average factor per step, and the root is where the R in the name comes from. Here it approaches <span class="math inline">\(1/2\)</span>:</p>
-<div id="45b76bc5" class="cell" data-execution_count="7">
+<div id="e3e93ef7" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> [<span class="dv">9</span>, <span class="dv">19</span>, <span class="dv">29</span>, <span class="dv">39</span>]:</span>
@@ -665,7 +665,7 @@ k = 39   e_k^(1/k) = 0.509</code></pre>
 </section>
 <section id="reading-the-rate-from-a-plot" class="level2">
 <h2 class="anchored" data-anchor-id="reading-the-rate-from-a-plot">Reading the rate from a plot</h2>
-<div id="d0390ee4" class="cell" data-execution_count="8">
+<div id="3584b165" class="cell" data-execution_count="8">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>COLORS <span class="op">=</span> [<span class="st">"#2a78d6"</span>, <span class="st">"#eb6834"</span>, <span class="st">"#1baf7a"</span>, <span class="st">"#eda100"</span>]</span>
@@ -700,7 +700,7 @@ k = 39   e_k^(1/k) = 0.509</code></pre>
 <section id="why-the-rate-matters" class="level2">
 <h2 class="anchored" data-anchor-id="why-the-rate-matters">Why the rate matters</h2>
 <p><strong>Steps to a given accuracy.</strong> The number of steps each algorithm needs to bring the error below a threshold:</p>
-<div id="0a84b60c" class="cell" data-execution_count="10">
+<div id="3025fa4c" class="cell" data-execution_count="10">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> steps_to(e, tol):</span>
