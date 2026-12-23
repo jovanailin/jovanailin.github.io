@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-07">
-<meta name="description" content="Fine-tuning a small language model on a laptop to rewrite modern English as Shakespearean English. What fine-tuning changes, why LoRA needs so few parameters, LoRA in about 30 lines of PyTorch, and how it compares with full fine-tuning and with prompting.">
+<meta name="description" content="LoRA written from scratch in PyTorch to fine-tune a small language model for Shakespearean rewrites, compared with full fine-tuning and prompting.">
 
 <title>LoRA from scratch in PyTorch: fine-tuning a small LLM – Jovana Ilin</title>
 <style>
@@ -157,7 +157,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="LoRA from scratch in PyTorch: fine-tuning a small LLM – Jovana Ilin">
-<meta property="og:description" content="Fine-tuning a small language model on a laptop to rewrite modern English as Shakespearean English. What fine-tuning changes, why LoRA needs so few parameters, LoRA in about 30 lines of PyTorch, and how it compares with full fine-tuning and with prompting.">
+<meta property="og:description" content="LoRA written from scratch in PyTorch to fine-tune a small language model for Shakespearean rewrites, compared with full fine-tuning and prompting.">
 <meta property="og:image" content="https://jovanailin.com/posts/research/07-lora-from-scratch/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="495">
@@ -418,7 +418,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Fine-tuning a small language model on a laptop to rewrite modern English as Shakespearean English. What fine-tuning changes, why LoRA needs so few parameters, LoRA in about 30 lines of PyTorch, and how it compares with full fine-tuning and with prompting.
+    LoRA written from scratch in PyTorch to fine-tune a small language model for Shakespearean rewrites, compared with full fine-tuning and prompting.
   </div>
 </div>
 
@@ -498,7 +498,7 @@ base model: She got the job! We should celebrate tonight.</code></pre>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="lora_diagram.png" class="img-fluid figure-img" alt="A grey square labelled W, frozen, 576 by 576, plus a tall thin orange matrix B and a wide thin blue matrix A."></p>
-<figcaption>One weight matrix of the model and its LoRA update. The grey square stays as it is. Only the two thin matrices are trained.</figcaption>
+<figcaption>A frozen weight matrix and its LoRA update</figcaption>
 </figure>
 </div>
 <p><span class="math inline">\(W\)</span> is frozen. It never changes. All the learning goes into <span class="math inline">\(A\)</span> and <span class="math inline">\(B\)</span>.</p>
@@ -583,7 +583,7 @@ trainable: 460,800 of 134,975,808 parameters (0.34%)</code></pre>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="curves.png" class="img-fluid figure-img" alt="Four panels with training and validation loss per epoch: output head only, last 2 blocks, LoRA rank 8 and full fine-tuning."></p>
-<figcaption>Loss per answer token after every pass over the training pairs. The dashed line marks the pass with the lowest validation loss.</figcaption>
+<figcaption>Training and validation loss per pass</figcaption>
 </figure>
 </div>
 <p>The blue line keeps falling and the orange line turns up after a few passes. With 184 pairs, every method starts to memorise very soon. Full fine-tuning is the quickest: its best pass is the first one, and after six passes it knows the 184 answers by heart. That is why I keep the weights of the best validation pass and not of the last one.</p>
@@ -606,7 +606,7 @@ with LoRA:  She hath been appointed to the post! We should rejoice upon it.</cod
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="comparison.png" class="img-fluid figure-img" alt="Three bar charts of style accuracy, chrF and reference perplexity for nine methods."></p>
-<figcaption>The 60 test pairs. Grey: no training. Orange: other ways of training. Blue: LoRA.</figcaption>
+<figcaption>Nine methods on the 60 test pairs</figcaption>
 </figure>
 </div>
 <table class="caption-top table">
@@ -713,7 +713,7 @@ with LoRA:  She hath been appointed to the post! We should rejoice upon it.</cod
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="rank.png" class="img-fluid figure-img" alt="Three line charts against LoRA rank: validation perplexity, validation style accuracy and adapter size."></p>
-<figcaption>LoRA with rank 1, 8 and 32, on the validation pairs. The dashed lines are the model without training and full fine-tuning.</figcaption>
+<figcaption>LoRA rank 1, 8 and 32 on the validation pairs</figcaption>
 </figure>
 </div>
 <p>With <span class="math inline">\(r = 1\)</span>, each update <span class="math inline">\(BA\)</span> is one column times one row. That is 57,600 trained numbers in a 240 kB file. It already brings the test perplexity from 20.5 down to 13.3. Rank 8 reaches 12.4, and rank 32, with four times more weights, 12.3. The bet from the maths section holds: this task needs very few directions.</p>

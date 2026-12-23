@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-06">
-<meta name="description" content="Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch.">
+<meta name="description" content="Two CNNs trained from scratch are compared with transfer learning from a pre-trained VGG16 on food image classification in PyTorch.">
 
 <title>Food image classification: CNN from scratch vs VGG16 – Jovana Ilin</title>
 <style>
@@ -157,7 +157,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Food image classification: CNN from scratch vs VGG16 – Jovana Ilin">
-<meta property="og:description" content="Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch.">
+<meta property="og:description" content="Two CNNs trained from scratch are compared with transfer learning from a pre-trained VGG16 on food image classification in PyTorch.">
 <meta property="og:image" content="https://jovanailin.com/posts/research/02-cnn-image-classification/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="318">
@@ -421,7 +421,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Two CNNs trained from scratch against a pre-trained VGG16 on food photos, in PyTorch.
+    Two CNNs trained from scratch are compared with transfer learning from a pre-trained VGG16 on food image classification in PyTorch.
   </div>
 </div>
 
@@ -457,7 +457,7 @@ window.Quarto = {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="samples_multiclass.png" class="img-fluid figure-img" alt="A grid of ten food photos: hot dog, sandwich, donut, fries, ice cream, cheesecake, sushi, burger, pizza and samosa."></p>
-<figcaption>One validation photo of every class in the multiclass task. Photos: Kaggle Food Image Classification Dataset, CC0.</figcaption>
+<figcaption>One photo of each of the ten classes (Kaggle, CC0).</figcaption>
 </figure>
 </div>
 <p>The photos are messy in a realistic way. Some are close-ups, some show a whole table, some have text on them. The ten classes are also not equally common: there are 1,548 hot dogs and 244 samosas. That matters for reading the results. A model that always answers “hot dog” is right about 16% of the time, so the bar for “better than nothing” is not 10%.</p>
@@ -490,7 +490,7 @@ z = \sum_{i=1}^{n} w_i x_i + b, \qquad y = f(z)
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="convolution.png" class="img-fluid figure-img" alt="Three panels: a grayscale photo of donuts, the Sobel feature map with the donut edges highlighted, and the pooled map at half the resolution."></p>
-<figcaption>Left: a donut photo in grayscale. Middle: the output of a 3 × 3 Sobel filter, blue where brightness rises from left to right and orange where it falls. Right: the absolute values after 2 × 2 max pooling, half the size.</figcaption>
+<figcaption>Donut photo, Sobel feature map and 2 × 2 max pooling.</figcaption>
 </figure>
 </div>
 <p>Without padding a <span class="math inline">\(k \times k\)</span> filter cannot be centred on the border pixels, so the output is a little smaller than the input. With padding <span class="math inline">\(p\)</span> and stride <span class="math inline">\(s\)</span> (the step between positions), an input of size <span class="math inline">\(n\)</span> gives</p>
@@ -586,7 +586,7 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 <p><strong>Transfer learning.</strong> VGG16 is a 16-layer CNN trained on ImageNet, 1.3 million photos in 1,000 classes. Its 13 convolutional layers have learned general visual features: edges, textures, shapes, parts of objects. Model 3 keeps them frozen (14.7 million weights that are never updated) and trains only a new head on top. The food photos never change those layers, so the network only has to learn which of the features VGG16 already computes separate sushi from cheesecake.</p>
 <p>The training uses Adam with learning rate 0.001 for Model 1 and 0.0001 for Model 2 and the VGG16 head, batches of 32, 10 epochs for the binary task and 20 for the multiclass task, and the model after the last epoch is the one that is scored.</p>
 <p>Here is Model 1 for the binary task in PyTorch:</p>
-<div id="591d28b3" class="cell" data-execution_count="1">
+<div id="b76a6e8b" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
@@ -655,7 +655,7 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="binary_curves.png" class="img-fluid figure-img" alt="Training and validation curves of three models. For the two CNNs trained from scratch, training accuracy approaches 100% while validation loss rises after a few epochs."></p>
-<figcaption>Accuracy and loss per epoch for the three binary models. Blue is training, orange is validation.</figcaption>
+<figcaption>Training (blue) and validation (orange) curves, binary task.</figcaption>
 </figure>
 </div>
 <p>For Model 1, the validation loss is lowest at epoch 2 and then climbs, while the training loss falls to almost zero. The network is learning the 1,600 training photos, not sushi and cheesecake. Model 2 learns more slowly, with a ten times smaller step size, and holds out until epoch 7. VGG16 also reaches 100% on the training photos, but its validation loss stays low.</p>
@@ -663,7 +663,7 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="multiclass_class_auc.png" class="img-fluid figure-img" alt="Dot plot of per-class AUC for ten food classes. VGG16 is at 0.97 or higher for every class, the deeper CNN between 0.79 and 0.91, the simple CNN between 0.75 and 0.84."></p>
-<figcaption>AUC of each class against the other nine, for the three models.</figcaption>
+<figcaption>Per-class AUC of the three models.</figcaption>
 </figure>
 </div>
 <p>VGG16 still makes 293 mistakes on 1,980 photos, and they make sense. The most common one is cheesecake called sushi (22 of 200 cheesecakes), then sandwich called hot dog (20 of 300) and ice cream called cheesecake (16 of 200). Samosa, the smallest class with 49 validation photos, has the lowest recall: 69%.</p>
@@ -678,7 +678,7 @@ v_t = \beta_2 v_{t-1} + (1 - \beta_2)\, g_t^2,
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="binary_seed_spread.png" class="img-fluid figure-img" alt="Dot plot of five validation accuracies per model. VGG16 runs lie between 95% and 96%, Model 2 between 75.5% and 83.5%, Model 1 between 68% and 74%."></p>
-<figcaption>Validation accuracy of five training runs per model, binary task.</figcaption>
+<figcaption>Validation accuracy over five seeds, binary task.</figcaption>
 </figure>
 </div>
 <table class="caption-top table">

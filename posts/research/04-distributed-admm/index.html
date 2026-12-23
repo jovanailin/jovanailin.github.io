@@ -474,7 +474,7 @@ window.Quarto = {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="scenarios.png" class="img-fluid figure-img" alt="A map of California with ten nodes joined by eighteen links, and a graph of eight hospitals in two groups of four joined by one link, each with a small bar showing its number of malignant and benign cases."></p>
-<figcaption>Left: the ten housing agencies and their links, over the neighbourhoods each one holds. Right: the eight hospitals, with the number of malignant (orange) and benign (blue) training cases in each.</figcaption>
+<figcaption>The two networks: ten housing agencies and eight hospitals.</figcaption>
 </figure>
 </div>
 <p>In both scenarios the data are <strong>non-IID</strong>: the nodes do not hold random samples of the same population. This is the case that matters. A hospital with only benign cases cannot train a classifier on its own at all.</p>
@@ -533,7 +533,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="four_nodes.png" class="img-fluid figure-img" alt="A path of four nodes holding 1, 5, 2 and 8, and four curves that start at zero and converge to 4 within about fifteen iterations."></p>
-<figcaption>Four nodes on a path. Each one starts at 0 and talks only to its neighbours. All four end at the mean of the numbers they hold.</figcaption>
+<figcaption>Four nodes on a path reach the mean.</figcaption>
 </figure>
 </div>
 <p>In code, one iteration for ridge regression is short:</p>
@@ -562,7 +562,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="convergence_ridge.png" class="img-fluid figure-img" alt="Three log-scale panels. DGD and EXTRA flatten out or fall slowly. The ADMM variants fall in straight lines to below one in a million."></p>
-<figcaption>Ridge regression across ten housing agencies. Left: error of the local models against iterations. Middle: the same runs against communication rounds. Right: how much the nodes disagree with each other.</figcaption>
+<figcaption>Convergence of each method across the housing agencies.</figcaption>
 </figure>
 </div>
 <p>The error is the distance of the local models from <span class="math inline">\(w^\star\)</span>, relative to the size of <span class="math inline">\(w^\star\)</span>. Every method got its best setting from a grid, so nobody is handicapped by a bad parameter.</p>
@@ -617,7 +617,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="predictive.png" class="img-fluid figure-img" alt="Three panels. The ADMM curves reach the centralized line within about fifty rounds. DGD approaches it slowly."></p>
-<figcaption>Test error of the worst node’s model against communication rounds, for ridge regression, logistic regression and the lasso. Dotted line: the centralized model. Dash-dotted line: the average node training alone.</figcaption>
+<figcaption>Test error of the worst node against communication rounds.</figcaption>
 </figure>
 </div>
 <p>After 50 rounds, every agency in the ADMM runs predicts house values within 0.003 RMSE of the centralized model (0.710 against 0.707). An agency training alone has an RMSE of 0.881 on average, and 1.209 in the worst case.</p>
@@ -631,7 +631,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="heterogeneity.png" class="img-fluid figure-img" alt="Six bar charts. The DGD error grows with the skew of the split. The ADMM rounds stay about the same. Nodes alone get worse with the skew while the shared model does not change."></p>
-<figcaption>Top: housing. Bottom: hospitals. Left: the error where DGD gets stuck. Middle: rounds ADMM needs. Right: test error of nodes alone against the shared model.</figcaption>
+<figcaption>How the data split affects DGD, ADMM and nodes alone.</figcaption>
 </figure>
 </div>
 <p>Two things stand out.</p>
@@ -643,7 +643,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="rho_sweep.png" class="img-fluid figure-img" alt="Two log-log panels with V-shaped curves for DADMM, HADMM and WHADMM. Each curve has a sharp minimum at a different penalty value."></p>
-<figcaption>Rounds needed to reach an error of one in a million, as a function of the penalty parameter.</figcaption>
+<figcaption>Rounds needed against the penalty parameter.</figcaption>
 </figure>
 </div>
 <p>Each curve is a sharp V. If <span class="math inline">\(\rho\)</span> is ten times too large or too small, the method needs about ten times more communication. That is a much bigger effect than the choice between the three variants. The best value is also different for each method and each problem. Papers that compare ADMM variants at one shared <span class="math inline">\(\rho\)</span> are mostly measuring how well that <span class="math inline">\(\rho\)</span> suits each of them.</p>
@@ -654,7 +654,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="topology.png" class="img-fluid figure-img" alt="Eight small graph drawings from a path to a complete graph, a scatter plot and a grouped bar chart of the rounds each method needs."></p>
-<figcaption>Top: the eight graphs. Bottom left: rounds against the connectivity of the graph. Bottom right: the three ADMM variants on each graph.</figcaption>
+<figcaption>Rounds needed on eight network shapes.</figcaption>
 </figure>
 </div>
 <p>Better connected graphs need fewer rounds: 684 on a path, 182 on a complete graph for DADMM.</p>
@@ -674,7 +674,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="rate_theory.png" class="img-fluid figure-img" alt="Two panels of convergence factor against the penalty parameter. The dashed bound curves lie above the solid exact curves everywhere. The circles sit on the solid curves."></p>
-<figcaption>Solid: the exact factor. Dashed: the theoretical bound. Circles: the factor measured from runs. Lower is faster.</figcaption>
+<figcaption>Exact, theoretical and measured convergence factors.</figcaption>
 </figure>
 </div>
 <p><strong>What holds.</strong> The exact factor is never above the bound, for any method or any <span class="math inline">\(\rho\)</span>. The measured slopes sit on the exact curves. When the whole network is one group, the bound is almost exactly attained: 0.5655 promised, 0.5642 achieved. The bound also ranks the methods in the right order.</p>
@@ -683,7 +683,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="robustness.png" class="img-fluid figure-img" alt="Three panels. Convergence continues after a link is lost. Rounds grow as links fail more often, and WHADMM diverges beyond a failure probability of 0.3. With noise the ADMM error first falls and then rises again."></p>
-<figcaption>Left: one link fails for good at iteration 60. Middle: every link is down with some probability in each iteration. Right: every message arrives with noise.</figcaption>
+<figcaption>Convergence with a lost link, failing links and noisy messages.</figcaption>
 </figure>
 </div>
 <ul>

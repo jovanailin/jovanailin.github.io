@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-07">
-<meta name="description" content="Add noise to a picture until nothing is left. Train a network to undo one step. Start from pure noise and undo a thousand steps. Built in PyTorch on points in the plane first, then on small images of clothes, on a laptop.">
+<meta name="description" content="A diffusion model from scratch in PyTorch, with DDPM and DDIM sampling and classifier-free guidance, trained on 2D points and then on Fashion-MNIST.">
 
 <title>Diffusion model from scratch in PyTorch: DDPM and DDIM – Jovana Ilin</title>
 <style>
@@ -157,7 +157,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Diffusion model from scratch in PyTorch: DDPM and DDIM – Jovana Ilin">
-<meta property="og:description" content="Add noise to a picture until nothing is left. Train a network to undo one step. Start from pure noise and undo a thousand steps. Built in PyTorch on points in the plane first, then on small images of clothes, on a laptop.">
+<meta property="og:description" content="A diffusion model from scratch in PyTorch, with DDPM and DDIM sampling and classifier-free guidance, trained on 2D points and then on Fashion-MNIST.">
 <meta property="og:image" content="https://jovanailin.com/posts/research/08-diffusion-from-scratch/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="420">
@@ -419,7 +419,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Add noise to a picture until nothing is left. Train a network to undo one step. Start from pure noise and undo a thousand steps. Built in PyTorch on points in the plane first, then on small images of clothes, on a laptop.
+    A diffusion model from scratch in PyTorch, with DDPM and DDIM sampling and classifier-free guidance, trained on 2D points and then on Fashion-MNIST.
   </div>
 </div>
 
@@ -446,7 +446,7 @@ window.Quarto = {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="reverse_process.gif" class="img-fluid figure-img" alt="An animation of a grid of thirty squares of grey noise that turn into small pictures of T-shirts, trousers, pullovers, dresses, coats, sandals, shirts, sneakers, bags and boots."></p>
-<figcaption>Thirty images forming out of noise, three of each class.</figcaption>
+<figcaption>Thirty images forming out of noise.</figcaption>
 </figure>
 </div>
 <section id="the-idea" class="level2">
@@ -535,21 +535,21 @@ x_s = \sqrt{\bar\alpha_s}\; \hat{x}_0 + \sqrt{1-\bar\alpha_s}\; \hat\varepsilon
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="toy_forward.png" class="img-fluid figure-img" alt="Five scatter plots. The first shows two interleaved half circles. In each next plot the points are more scattered, and the last is a round cloud."></p>
-<figcaption>The two moons after 1, 51, 151, 401 and 1000 steps of noise. Under each panel: how much of the signal and how much noise is in the mix.</figcaption>
+<figcaption>The two moons after 1 to 1000 noise steps.</figcaption>
 </figure>
 </div>
 <p>The network here is a small MLP. After training I can draw what it learned. For every point of a grid I ask “what is the noise here?” and draw an arrow in the opposite direction. The arrows show where the network thinks the data is.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="toy_field.png" class="img-fluid figure-img" alt="Four panels of arrows on a grid. At t = 1000 all arrows point to the centre. At t = 51 the arrows point to the nearest part of the two moons."></p>
-<figcaption>The direction the network points to, at four noise levels. Grey: the data.</figcaption>
+<figcaption>Where the network points, at four noise levels.</figcaption>
 </figure>
 </div>
 <p>At <span class="math inline">\(t = 1000\)</span> a point is almost pure noise, and the only honest advice is “the data is somewhere in the middle”. At <span class="math inline">\(t = 51\)</span> a point is almost clean, and the arrows point at the nearest piece of a moon. Sampling is following these arrows, from the left panel to the right one.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="toy_trajectories.png" class="img-fluid figure-img" alt="Two panels. On the left three jagged random-walk paths. On the right forty smooth curves from scattered black dots to orange dots on the moons."></p>
-<figcaption>Paths from noise (black) to samples (orange). Left: three points with 1000 DDPM steps. Right: forty points with 50 DDIM steps.</figcaption>
+<figcaption>Sampling paths: DDPM (left) and DDIM (right).</figcaption>
 </figure>
 </div>
 <p>This picture is the difference between the two samplers. DDPM adds noise at every step, so it staggers towards the data. DDIM adds none, so it moves along a smooth curve. A smooth curve can be followed with large steps. A random walk cannot.</p>
@@ -563,7 +563,7 @@ x_s = \sqrt{\bar\alpha_s}\; \hat{x}_0 + \sqrt{1-\bar\alpha_s}\; \hat\varepsilon
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="toy_guidance.png" class="img-fluid figure-img" alt="Four scatter plots. With w = 0 the orange points cover both moons. With w = 1 they cover the upper moon. With w = 3 they cover only the part of the upper moon that is far from the lower one. With w = 8 the points bunch at the far tip of the upper moon and some lie beyond it."></p>
-<figcaption>Guidance scale 0, 1, 3 and 8, asking for the upper moon. Grey: the data.</figcaption>
+<figcaption>The upper moon at four guidance scales.</figcaption>
 </figure>
 </div>
 <p>With <span class="math inline">\(w = 0\)</span> I get both moons, because the label is ignored. With <span class="math inline">\(w = 1\)</span> I get the upper moon. With <span class="math inline">\(w = 3\)</span> the points move away from the place where the two moons come close, to the part that is most clearly “upper”. With <span class="math inline">\(w = 8\)</span> they pile up at the far tip and shoot past it. Keep this picture in mind for the images.</p>
@@ -576,21 +576,21 @@ x_s = \sqrt{\bar\alpha_s}\; \hat{x}_0 + \sqrt{1-\bar\alpha_s}\; \hat\varepsilon
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="samples_fashion.png" class="img-fluid figure-img" alt="A grid of eight rows and ten columns of small grey pictures: T-shirts, trousers, pullovers, dresses, coats, sandals, shirts, sneakers, bags and ankle boots."></p>
-<figcaption>Generated images: DDIM, 50 steps, guidance scale 2.</figcaption>
+<figcaption>Generated clothes: DDIM, 50 steps, guidance 2.</figcaption>
 </figure>
 </div>
 <p>None of these is in the training data. I checked: for 1,000 generated pictures I searched for the most similar of the 60,000 training pictures. The generated ones are a little <em>further</em> from the training set than real pictures the model has never seen.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="nn_distances.png" class="img-fluid figure-img" alt="Two overlapping histograms of distances, one for generated images and one for real test images. The one for generated images lies slightly to the right."></p>
-<figcaption>Distance from a picture to the most similar training picture.</figcaption>
+<figcaption>Distance to the nearest training picture.</figcaption>
 </figure>
 </div>
 <p>And here is one boot being made, with all 1,000 DDPM steps. The top row is the noisy picture <span class="math inline">\(x_t\)</span>. The bottom row is the network’s guess <span class="math inline">\(\hat{x}_0\)</span> at that moment.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="denoising_strip.png" class="img-fluid figure-img" alt="Two rows of eleven small images. In the top row noise slowly turns into an ankle boot. In the bottom row a blurry boot is visible from the second image on and gets sharper."></p>
-<figcaption>One sample at ten moments of the reverse process.</figcaption>
+<figcaption>One boot emerging from noise.</figcaption>
 </figure>
 </div>
 <p>Look at the bottom row. At <span class="math inline">\(t = 889\)</span> the top picture is still noise to my eye, and the network already guesses “some kind of boot”, as a blur. The shape is decided early. The heel and the sole come at the end. The first guess, at <span class="math inline">\(t = 1000\)</span>, is garbage, and it should be: there is nothing in the picture yet.</p>
@@ -614,7 +614,7 @@ x_s = \sqrt{\bar\alpha_s}\; \hat{x}_0 + \sqrt{1-\bar\alpha_s}\; \hat\varepsilon
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="steps_quality.png" class="img-fluid figure-img" alt="Three line charts against the number of sampling steps. The Fréchet distance of DDIM and DPM-Solver++ drops quickly up to 20 steps and then flattens. DDPM stays high. Time grows in a straight line and is the same for all three."></p>
-<figcaption>Accuracy, Fréchet distance and time for three samplers, guidance scale 2. The dashed line is DDPM with all 1000 steps.</figcaption>
+<figcaption>Scores and time for three samplers.</figcaption>
 </figure>
 </div>
 <table class="caption-top table">
@@ -680,7 +680,7 @@ x_s = \sqrt{\bar\alpha_s}\; \hat{x}_0 + \sqrt{1-\bar\alpha_s}\; \hat\varepsilon
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="samplers_steps_grid.png" class="img-fluid figure-img" alt="A table of small images with ten classes as columns and thirteen rows for combinations of sampler and number of steps. The DDIM and DPM-Solver++ rows show the same T-shirt, the same trousers and so on, cleaner with more steps. The DDPM rows show a different image each time."></p>
-<figcaption>The same starting noise for every sampler and number of steps.</figcaption>
+<figcaption>One starting noise across samplers and steps.</figcaption>
 </figure>
 </div>
 <p>DDIM and DPM-Solver++ draw the same boot at 5, 10, 20 and 50 steps, only cleaner. DDPM draws a different boot each time, because it adds new noise at every step. This is the smooth curve and the random walk from the points.</p>
@@ -691,7 +691,7 @@ x_s = \sqrt{\bar\alpha_s}\; \hat{x}_0 + \sqrt{1-\bar\alpha_s}\; \hat\varepsilon
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="guidance_tradeoff.png" class="img-fluid figure-img" alt="Three line charts against the guidance scale. Accuracy rises quickly to almost 100 percent. The Fréchet distance falls to a minimum at 1.5 and then rises steeply. Diversity falls from 1.7 to 0.73."></p>
-<figcaption>DDIM with 50 steps at guidance scales from 0 to 7.5.</figcaption>
+<figcaption>Scores at guidance scales 0 to 7.5.</figcaption>
 </figure>
 </div>
 <p>With <span class="math inline">\(w = 1\)</span>, the plain model, the classifier sees the class I asked for in only 79% of the pictures. My model is small and trained for 13 minutes, so it needs a push. With <span class="math inline">\(w = 2\)</span> it is 96%, and with <span class="math inline">\(w = 7.5\)</span> it is 100%.</p>
@@ -699,7 +699,7 @@ x_s = \sqrt{\bar\alpha_s}\; \hat{x}_0 + \sqrt{1-\bar\alpha_s}\; \hat\varepsilon
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="guidance_one_class.png" class="img-fluid figure-img" alt="Four rows of fourteen small images of sneakers. In the top row the sneakers differ in shape and brightness. In the bottom row they are almost all the same white sneaker."></p>
-<figcaption>Fourteen sneakers at guidance scales 1, 2, 5 and 7.5.</figcaption>
+<figcaption>Fourteen sneakers at four guidance scales.</figcaption>
 </figure>
 </div>
 <p>At the bottom it is nearly one sneaker, fourteen times. This is <span class="math inline">\(w = 8\)</span> on the moons: every point pushed to the place that is most clearly “upper”. The Fréchet distance sees both things, wrong classes and missing variety, and it has a minimum at <span class="math inline">\(w = 1.5\)</span>. At 7.5 it is twelve times worse.</p>
