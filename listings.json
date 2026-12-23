@@ -1,7 +1,9 @@
 [
   {
     "listing": "/industry.html",
-    "items": []
+    "items": [
+      "/posts/industry/01-ad-testing-thresholds/index.html"
+    ]
   },
   {
     "listing": "/learn.html",

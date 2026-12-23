@@ -90,9 +90,9 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
+      valueNames: ['listing-date','listing-title','listing-author','listing-image','listing-description','listing-categories',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] },{ data: ['listing-file-modified-sort'] }],
       
-      searchColumns: ["listing-categories"],
+      searchColumns: ["listing-date","listing-title","listing-author","listing-image","listing-description","listing-categories"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -146,7 +146,10 @@ window.Quarto = {
 <link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="Machine learning in industry">
 <meta property="og:description" content="Machine learning and data science, from practice to research.">
+<meta property="og:image" content="https://jovanailin.com/posts/industry/01-ad-testing-thresholds/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
+<meta property="og:image:height" content="528">
+<meta property="og:image:width" content="935">
 </head>
 
 <body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
@@ -366,7 +369,7 @@ window.Quarto = {
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
         
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(0)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aW5kdXN0cnk=">industry <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWFya2V0aW5n">marketing <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UHl0aG9u">Python <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2ltdWxhdGlvbg==">simulation <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c3RhdGlzdGljcw==">statistics <span class="quarto-category-count">(1)</span></div></div></div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
@@ -397,7 +400,43 @@ window.Quarto = {
 
 <div class="quarto-listing quarto-listing-container-default" id="listing-listing">
 <div class="list quarto-listing-default">
+<div class="quarto-post image-right" data-index="0" data-categories="aW5kdXN0cnklMkNzdGF0aXN0aWNzJTJDc2ltdWxhdGlvbiUyQ21hcmtldGluZyUyQ1B5dGhvbg==" data-listing-date-sort="1797375600000" data-listing-file-modified-sort="1798028763000" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="22" data-listing-word-count-sort="4334">
+<div class="thumbnail"><a href="./posts/industry/01-ad-testing-thresholds/index.html" class="no-external-icon">
 
+<img loading="lazy" src="./posts/industry/01-ad-testing-thresholds/thumbnail.png" class="thumbnail-image">
+
+</a></div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="./posts/industry/01-ad-testing-thresholds/index.html" class="no-external-icon">When to pause an ad campaign: a statistical model for decision rules on limited data</a>
+</h3>
+<div class="listing-categories">
+
+<div class="listing-category" onclick="window.quartoListingCategory('aW5kdXN0cnk='); return false;">industry</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('c3RhdGlzdGljcw=='); return false;">statistics</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('c2ltdWxhdGlvbg=='); return false;">simulation</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('bWFya2V0aW5n'); return false;">marketing</div>
+
+<div class="listing-category" onclick="window.quartoListingCategory('UHl0aG9u'); return false;">Python</div>
+
+</div>
+<div class="listing-description">
+<a href="./posts/industry/01-ad-testing-thresholds/index.html" class="no-external-icon">
+<p>What do you do when you need a clear rule for when to pause an ad campaign and when to keep it running, but you have only a few months of data?</p>
+</a>
+</div>
+</div>
+<div class="metadata">
+<a href="./posts/industry/01-ad-testing-thresholds/index.html" class="no-external-icon">
+<div class="listing-date">
+Dec 16, 2026
+</div>
+</a>
+</div>
+</div>
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
 </div></main> <!-- /main -->
