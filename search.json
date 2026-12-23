@@ -375,7 +375,7 @@
     "href": "posts/learn/08-convergence-rates/index.html#references",
     "title": "Rates of convergence: linear, superlinear, quadratic and sublinear",
     "section": "References",
-    "text": "References\nFriedlander, A., Krejić, N., & Krklec Jerinkić, N. (2019). Lectures on Fundamentals of Numerical Optimization. University of Novi Sad, Faculty of Sciences. Chapter 4, Convergence rates."
+    "text": "References\nBottou, L., Curtis, F. E., & Nocedal, J. (2018). Optimization methods for large-scale machine learning. SIAM Review, 60(2), 223–311. doi:10.1137/16M1080173\nFriedlander, A., Krejić, N., & Krklec Jerinkić, N. (2019). Lectures on Fundamentals of Numerical Optimization. University of Novi Sad, Faculty of Sciences. Chapter 4, Convergence rates.\nNocedal, J., & Wright, S. J. (2006). Numerical Optimization (2nd ed.). Springer. doi:10.1007/978-0-387-40065-5\nOrtega, J. M., & Rheinboldt, W. C. (2000). Iterative Solution of Nonlinear Equations in Several Variables. SIAM, Classics in Applied Mathematics (first published in 1970). doi:10.1137/1.9780898719468"
   },
   {
     "objectID": "posts/learn/06-adaboost/index.html",
