@@ -371,13 +371,6 @@
     "text": "Summary\n\n\n\n\n\n\n\n\n\nRate\nCondition, from some step on\nCorrect decimals\nExample here\n\n\n\n\nSublinear\n\\(e_{k+1}/e_k \\to 1\\)\ngrow ever more slowly\ngradient descent, \\(\\alpha_k = 0.25/(k+1)\\)\n\n\nLinear\n\\(e_{k+1}/e_k \\to \\mu \\in (0, 1)\\)\n\\(-\\log_{10} \\mu\\) more per step\ngradient descent, \\(\\alpha = 0.1\\)\n\n\nR-linear\n\\(e_k \\le B\\rho^k\\), \\(\\rho \\in (0, 1)\\)\nabout \\(-\\log_{10} \\rho\\) more per step, on average\nerrors \\(1, 1, \\tfrac14, \\tfrac14, \\tfrac1{16}, \\dots\\)\n\n\nSuperlinear\n\\(e_{k+1}/e_k \\to 0\\)\ngrow faster and faster\nsecant method, \\(p \\approx 1.618\\)\n\n\nQuadratic\n\\(e_{k+1} \\le M\\,e_k^2\\)\ndouble at every step\nNewton’s method"
   },
   {
-    "objectID": "posts/learn/08-convergence-rates/index.html#references",
-    "href": "posts/learn/08-convergence-rates/index.html#references",
-    "title": "Rates of convergence: linear, superlinear, quadratic and sublinear",
-    "section": "References",
-    "text": "References\nFriedlander, A., Krejić, N., & Krklec Jerinkić, N. (2019). Lectures on Fundamentals of Numerical Optimization. University of Novi Sad, Faculty of Sciences. Chapter 4, Convergence rates. PDF"
-  },
-  {
     "objectID": "posts/learn/06-adaboost/index.html",
     "href": "posts/learn/06-adaboost/index.html",
     "title": "AdaBoost from scratch in Python with NumPy",
