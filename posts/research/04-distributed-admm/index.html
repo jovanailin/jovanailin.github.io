@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-07">
-<meta name="description" content="How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours: consensus ADMM step by step, experiments on two real datasets, and what the convergence theory does and does not promise.">
+<meta name="description" content="How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours and not sharing sensitive data.">
 
 <title>Decentralized ADMM: train one model without sharing data – Jovana Ilin</title>
 <style>
@@ -157,7 +157,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Decentralized ADMM: train one model without sharing data – Jovana Ilin">
-<meta property="og:description" content="How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours: consensus ADMM step by step, experiments on two real datasets, and what the convergence theory does and does not promise.">
+<meta property="og:description" content="How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours and not sharing sensitive data.">
 <meta property="og:image" content="https://jovanailin.com/posts/research/04-distributed-admm/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="526">
@@ -406,7 +406,7 @@ window.Quarto = {
   <li><a href="#the-shape-of-the-network" id="toc-the-shape-of-the-network" class="nav-link" data-scroll-target="#the-shape-of-the-network">The shape of the network</a></li>
   </ul></li>
   <li><a href="#what-the-theory-promises-and-what-it-does-not" id="toc-what-the-theory-promises-and-what-it-does-not" class="nav-link" data-scroll-target="#what-the-theory-promises-and-what-it-does-not">What the theory promises, and what it does not</a></li>
-  <li><a href="#what-i-take-from-this" id="toc-what-i-take-from-this" class="nav-link" data-scroll-target="#what-i-take-from-this">What I take from this</a></li>
+  <li><a href="#what-we-take-from-this" id="toc-what-we-take-from-this" class="nav-link" data-scroll-target="#what-we-take-from-this">What we take from this</a></li>
   <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
@@ -429,7 +429,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours: consensus ADMM step by step, experiments on two real datasets, and what the convergence theory does and does not promise.
+    How hospitals or regional agencies can fit one shared model by exchanging only parameters with their neighbours and not sharing sensitive data.
   </div>
 </div>
 
@@ -454,23 +454,23 @@ window.Quarto = {
 
 <p>Eight hospitals want a model that tells malignant tumours from benign ones. Each has its own patients. Together they would have enough data for a good model, but patient records cannot leave a hospital. There is also no trusted server in the middle. Each hospital can only talk to a few partner hospitals.</p>
 <p>Can they still end up with the model they would get if all the data were in one place?</p>
-<p>They can. This post is about one family of algorithms that does it, called ADMM. Together with Sonja Rabrenović and Dunja Tomašević, I studied a paper by Ma and Giannakis (<a href="#references">2020</a>) on how to make ADMM faster by putting weights on the links of the network. Then we built the method as a tested NumPy package and ran it on real data. The code is in <a href="https://github.com/jovanailin/decentralized-consensus-admm">this repository</a>.</p>
+<p>They can. This post is about one family of algorithms that does it, called ADMM. Sonja Rabrenović, Dunja Tomašević and I studied a paper by Ma and Giannakis (<a href="#references">2020</a>) on how to make ADMM faster by putting weights on the links of the network. Then we built the method as a tested NumPy package and ran it on real data. The code is in <a href="https://github.com/jovanailin/decentralized-consensus-admm">this repository</a>.</p>
 <section id="the-setting" class="level2">
 <h2 class="anchored" data-anchor-id="the-setting">The setting</h2>
-<p>There are <span class="math inline">\(N\)</span> parties. I will call them <strong>nodes</strong>. Node <span class="math inline">\(i\)</span> has its own data and its own loss function <span class="math inline">\(f_i(w)\)</span>, which says how badly a model with coefficients <span class="math inline">\(w\)</span> fits that data. The model everyone wants minimises the sum of all the losses:</p>
+<p>There are <span class="math inline">\(N\)</span> parties. We will call them <strong>nodes</strong>. Node <span class="math inline">\(i\)</span> has its own data and its own loss function <span class="math inline">\(f_i(w)\)</span>, which says how badly a model with coefficients <span class="math inline">\(w\)</span> fits that data. The model everyone wants minimises the sum of all the losses:</p>
 <p><span class="math display">\[
 \min_{w} \; F(w) = \sum_{i=1}^{N} f_i(w)
 \]</span></p>
-<p>If the data were pooled, this would be an ordinary fitting problem. I call its solution <span class="math inline">\(w^\star\)</span>, the <strong>centralized</strong> solution. It is the target.</p>
+<p>If the data were pooled, this would be an ordinary fitting problem. We call its solution <span class="math inline">\(w^\star\)</span>, the <strong>centralized</strong> solution. It is the target.</p>
 <p>The rules of the game are:</p>
 <ul>
 <li>Node <span class="math inline">\(i\)</span> knows only its own <span class="math inline">\(f_i\)</span>.</li>
 <li>The nodes form a graph. A node can send messages only to its neighbours in the graph.</li>
 <li>A message is a vector as long as the model. Never a row of data.</li>
 </ul>
-<p>I used two scenarios, both with public data.</p>
-<p><strong>Housing agencies.</strong> The California housing data has 20,640 neighbourhoods with 8 features each, and the target is the median house value. I cut California into 10 regions by location. Each region is an agency that holds only its own neighbourhoods and talks to the 3 nearest agencies. They fit one ridge regression.</p>
-<p><strong>Hospitals.</strong> The breast cancer Wisconsin data has 569 tumours with 30 features. I dealt the training rows to 8 hospitals so that their case mix differs a lot. Two hospitals have no malignant case at all. One has 30 malignant cases and a single benign one. The hospitals form two groups of four with one link between the groups. They fit one logistic regression.</p>
+<p>We used two scenarios, both with public data.</p>
+<p><strong>Housing agencies.</strong> The California housing data has 20,640 neighbourhoods with 8 features each, and the target is the median house value. We cut California into 10 regions by location. Each region is an agency that holds only its own neighbourhoods and talks to the 3 nearest agencies. They fit one ridge regression.</p>
+<p><strong>Hospitals.</strong> The breast cancer Wisconsin data has 569 tumours with 30 features. We dealt the training rows to 8 hospitals so that their case mix differs a lot. Two hospitals have no malignant case at all. One has 30 malignant cases and a single benign one. The hospitals form two groups of four with one link between the groups. They fit one logistic regression.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="scenarios.png" class="img-fluid figure-img" alt="A map of California with ten nodes joined by eighteen links, and a graph of eight hospitals in two groups of four joined by one link, each with a small bar showing its number of malignant and benign cases."></p>
@@ -486,12 +486,12 @@ window.Quarto = {
 x_i \leftarrow \sum_{j} M_{ij}\, x_j - a \, \nabla f_i(x_i)
 \]</span></p>
 <p>Here <span class="math inline">\(x_i\)</span> is the model of node <span class="math inline">\(i\)</span>, <span class="math inline">\(M_{ij}\)</span> are averaging weights and <span class="math inline">\(a\)</span> is the step size.</p>
-<p>DGD is cheap. It also does not arrive. Look at what happens at the right answer. If every node held <span class="math inline">\(w^\star\)</span>, the averaging would change nothing. But the local gradient <span class="math inline">\(\nabla f_i(w^\star)\)</span> is not zero. Only the <em>sum</em> of the gradients is zero. So each node steps away from <span class="math inline">\(w^\star\)</span> towards its own favourite model, and the averaging pulls it back. The nodes settle at a compromise near <span class="math inline">\(w^\star\)</span>, not at it. The more the nodes differ, the further away they settle.</p>
-<p>A smaller step size shrinks this error and makes the method slower. We need something that remembers.</p>
+<p>DGD is cheap. It also does not converge. Look at what happens at the right answer. If every node held <span class="math inline">\(w^\star\)</span>, the averaging would change nothing. But the local gradient <span class="math inline">\(\nabla f_i(w^\star)\)</span> is not zero. Only the <em>sum</em> of the gradients is zero. So each node steps away from <span class="math inline">\(w^\star\)</span> towards its own favourite model, and the averaging pulls it back. The nodes settle at a compromise near <span class="math inline">\(w^\star\)</span>, not at it. The more the nodes differ, the further away they settle.</p>
+<p>A smaller step size shrinks this error and makes the method slower. We need a method that keeps track of past disagreements between nodes and corrects for them.</p>
 </section>
 <section id="admm-step-by-step" class="level2">
 <h2 class="anchored" data-anchor-id="admm-step-by-step">ADMM, step by step</h2>
-<p>ADMM stands for alternating direction method of multipliers. I will build it up in four steps.</p>
+<p>ADMM stands for alternating direction method of multipliers. We will build it up in four steps.</p>
 <section id="step-1-give-everyone-a-copy" class="level3">
 <h3 class="anchored" data-anchor-id="step-1-give-everyone-a-copy">Step 1: give everyone a copy</h3>
 <p>Each node gets its own copy <span class="math inline">\(x_i\)</span> of the model. We add the condition that all copies are equal. For a network, we write this condition link by link: for every link between <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span> there is a helper variable <span class="math inline">\(z_{ij}\)</span>, and both ends must match it.</p>
@@ -550,7 +550,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <h2 class="anchored" data-anchor-id="three-ways-to-group-the-nodes">Three ways to group the nodes</h2>
 <p>The link-by-link version above is called <strong>DADMM</strong>, decentralized ADMM. It is the standard method. There are other ways to write “all copies are equal”.</p>
 <ul>
-<li><strong>One big group.</strong> All nodes match one global average. This is centralized ADMM (CADMM). It is fast, and it needs a server that everyone can reach, which we assumed we do not have. I use it as a reference only.</li>
+<li><strong>One big group.</strong> All nodes match one global average. This is centralized ADMM (CADMM). It is fast, and it needs a server that everyone can reach, which we assumed we do not have. We use it as a reference only.</li>
 <li><strong>One group per neighbourhood.</strong> Each node forms a group with all its neighbours, and the whole group must agree. This is hybrid ADMM (<strong>HADMM</strong>). Information spreads faster, because a node hears about its neighbours’ neighbours in one iteration.</li>
 </ul>
 <p>The paper we studied adds one more idea. Not all links are equally important. Give every constraint a positive weight. Weights do not change the solution, because a constraint multiplied by a number is the same constraint. But they change how fast ADMM moves. This is <strong>WHADMM</strong>, weighted hybrid ADMM.</p>
@@ -604,11 +604,11 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 </table>
 <p>DGD stalls at an error of 4%, as predicted. EXTRA is a corrected version of DGD that does converge to <span class="math inline">\(w^\star\)</span>, but it needs about six times more communication than ADMM here. The housing problem is badly conditioned, and a gradient step cannot fix that. The small linear system that each ADMM node solves can.</p>
 <p>The hospitals tell the same story: 207 rounds for DADMM, 198 for WHADMM, about 4,000 for EXTRA. All eight hospitals end with the centralized classifier, which has a test accuracy of 97.7%. That includes the two hospitals that have never seen a malignant case.</p>
-<p>I also ran the lasso, where an extra penalty sets some coefficients exactly to zero. With 44 features, the centralized lasso keeps 24. After ADMM, every single node keeps the same 24.</p>
+<p>We also ran the lasso, where an extra penalty sets some coefficients exactly to zero. With 44 features, the centralized lasso keeps 24. After ADMM, every single node keeps the same 24.</p>
 <section id="iterations-are-not-communication" class="level3">
 <h3 class="anchored" data-anchor-id="iterations-are-not-communication">Iterations are not communication</h3>
-<p>The table has a detail I did not expect. HADMM and WHADMM need fewer iterations than DADMM. But one of their iterations costs <strong>two</strong> rounds of messages. A node first collects its neighbours’ models to compute the group average. Then it sends that average back. DADMM needs one round.</p>
-<p>Counted in rounds, plain HADMM is <em>slower</em> than DADMM on every problem I tried. WHADMM, with its weights, wins on ridge regression by 17% and on the hospitals by 4%. On the lasso it loses by 16%.</p>
+<p>The table has a detail we did not expect. HADMM and WHADMM need fewer iterations than DADMM. But one of their iterations costs <strong>two</strong> rounds of messages. A node first collects its neighbours’ models to compute the group average. Then it sends that average back. DADMM needs one round.</p>
+<p>Counted in rounds, plain HADMM is <em>slower</em> than DADMM on every problem we tried. WHADMM, with its weights, wins on ridge regression by 17% and on the hospitals by 4%. On the lasso it loses by 16%.</p>
 <p>So the answer to “which variant is best” depends on what is expensive. If local computation is the bottleneck, the hybrid methods win clearly. If messages are the bottleneck, the margin is small and can go either way.</p>
 </section>
 <section id="how-good-are-the-predictions-on-the-way" class="level3">
@@ -627,7 +627,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <h2 class="anchored" data-anchor-id="what-the-experiments-show">What the experiments show</h2>
 <section id="collaboration-pays-when-the-nodes-differ" class="level3">
 <h3 class="anchored" data-anchor-id="collaboration-pays-when-the-nodes-differ">Collaboration pays when the nodes differ</h3>
-<p>I repeated the housing experiment with three ways of splitting the same data: at random (IID), by region, and sorted by house value so that one agency holds only the cheapest neighbourhoods.</p>
+<p>We repeated the housing experiment with three ways of splitting the same data: at random (IID), by region, and sorted by house value so that one agency holds only the cheapest neighbourhoods.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="heterogeneity.png" class="img-fluid figure-img" alt="Six bar charts. The DGD error grows with the skew of the split. The ADMM rounds stay about the same. Nodes alone get worse with the skew while the shared model does not change."></p>
@@ -650,7 +650,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 </section>
 <section id="the-shape-of-the-network" class="level3">
 <h3 class="anchored" data-anchor-id="the-shape-of-the-network">The shape of the network</h3>
-<p>I ran the same problem on eight graphs with 16 nodes each.</p>
+<p>We ran the same problem on eight graphs with 16 nodes each.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="topology.png" class="img-fluid figure-img" alt="Eight small graph drawings from a path to a complete graph, a scatter plot and a grouped bar chart of the rounds each method needs."></p>
@@ -670,7 +670,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 \]</span></p>
 <p>for the best choice of <span class="math inline">\(\rho\)</span>. Here <span class="math inline">\(L\)</span> is the Laplacian of the network, <span class="math inline">\(\lambda_{\max}\)</span> and <span class="math inline">\(\lambda_{\min}\)</span> are its largest and smallest nonzero eigenvalues, and <span class="math inline">\(d_{\max}\)</span> is the largest degree. A factor of 0.5 means the error halves every iteration. A factor of 0.999 means it barely moves.</p>
 <p>The formula separates two things. The ratio <span class="math inline">\(\beta / \alpha\)</span> describes the data, and the network cannot change it. The rest describes the network, and the weights can change it.</p>
-<p>For ridge regression I could check this precisely. The iteration is linear, so its true factor is the largest eigenvalue of a matrix that I can write down. That gives three numbers to compare: the bound from the theorem, the exact factor, and the slope I measure on the error curve.</p>
+<p>For ridge regression we could check this precisely. The iteration is linear, so its true factor is the largest eigenvalue of a matrix that we can write down. That gives three numbers to compare: the bound from the theorem, the exact factor, and the slope we measure on the error curve.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="rate_theory.png" class="img-fluid figure-img" alt="Two panels of convergence factor against the penalty parameter. The dashed bound curves lie above the solid exact curves everywhere. The circles sit on the solid curves."></p>
@@ -679,7 +679,7 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 </div>
 <p><strong>What holds.</strong> The exact factor is never above the bound, for any method or any <span class="math inline">\(\rho\)</span>. The measured slopes sit on the exact curves. When the whole network is one group, the bound is almost exactly attained: 0.5655 promised, 0.5642 achieved. The bound also ranks the methods in the right order.</p>
 <p><strong>What does not.</strong> For the decentralized methods on real data the bound is very loose. For DADMM on the housing problem it promises a factor of 0.9990. The method achieves 0.9710. That sounds close. It is not: it is the difference between 2,300 iterations per digit of accuracy and 78. The reason is <span class="math inline">\(\alpha\)</span>. A single region’s data barely determine some directions of the model, so the smallest local curvature is tiny and the bound gives up.</p>
-<p>The theorem also assumes things that real networks do not offer. I tested three of them.</p>
+<p>The theorem also assumes things that real networks do not offer. We tested three of them.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="robustness.png" class="img-fluid figure-img" alt="Three panels. Convergence continues after a link is lost. Rounds grow as links fail more often, and WHADMM diverges beyond a failure probability of 0.3. With noise the ADMM error first falls and then rises again."></p>
@@ -691,12 +691,12 @@ x_i &amp;\leftarrow \arg\min_{w} \; f_i(w) + \frac{\rho\, d_i}{2} \lVert w \rVer
 <li><strong>Links fail at random.</strong> DADMM and HADMM still converge even when every link is down half of the time. They need one rule: a node that hears from nobody in an iteration must keep its model as it is. Without that rule DADMM blows up. WHADMM diverges once links fail 40% of the time. Its weights were tuned for the intact network. When the heavy links are missing, what remains is too weak to hold a node in place. The method that is fastest on a healthy network is the most fragile on a sick one.</li>
 <li><strong>Messages are noisy.</strong> This is the bad one. ADMM first converges, then slowly drifts away again. The memory that makes ADMM exact is also its weakness: the dual vectors add up everything they receive, including the noise. DGD has no memory, so it keeps its usual small error and never gets worse.</li>
 </ul>
-<p>The lasso is outside the theory as well, because its loss is not strongly convex. It converged in my runs. That is an observation, not a guarantee.</p>
+<p>The lasso is outside the theory as well, because its loss is not strongly convex. It converged in our runs. That is an observation, not a guarantee.</p>
 </section>
-<section id="what-i-take-from-this" class="level2">
-<h2 class="anchored" data-anchor-id="what-i-take-from-this">What I take from this</h2>
+<section id="what-we-take-from-this" class="level2">
+<h2 class="anchored" data-anchor-id="what-we-take-from-this">What we take from this</h2>
 <ol type="1">
-<li><strong>Sharing parameters is enough to get the centralized model.</strong> On three problems and every split I tried, all nodes ended with the model they would have got from the pooled data.</li>
+<li><strong>Sharing parameters is enough to get the centralized model.</strong> On three problems and every split we tried, all nodes ended with the model they would have got from the pooled data.</li>
 <li><strong>Count messages, not iterations.</strong> A method that needs half the iterations and twice the messages per iteration has not saved any communication.</li>
 <li><strong>Tune the penalty before comparing variants.</strong> A factor of ten in <span class="math inline">\(\rho\)</span> costs a factor of ten in communication.</li>
 <li><strong>Weights help where the network is uneven.</strong> On regular graphs, plain DADMM is hard to beat.</li>
