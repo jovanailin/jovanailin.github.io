@@ -9,7 +9,7 @@
 <meta name="dcterms.date" content="2026-12-06">
 <meta name="description" content="AdaBoost for two classes, written from scratch in Python and checked against scikit-learn.">
 
-<title>AdaBoost from scratch in Python with NumPy – Jovana Ilin</title>
+<title>AdaBoost from scratch in Python – Jovana Ilin</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -156,7 +156,7 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../../../styles.css">
-<meta property="og:title" content="AdaBoost from scratch in Python with NumPy – Jovana Ilin">
+<meta property="og:title" content="AdaBoost from scratch in Python – Jovana Ilin">
 <meta property="og:description" content="AdaBoost for two classes, written from scratch in Python and checked against scikit-learn.">
 <meta property="og:image" content="https://jovanailin.com/posts/learn/06-adaboost/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
@@ -399,7 +399,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">AdaBoost from scratch in Python with NumPy</h1>
+<h1 class="title">AdaBoost from scratch in Python</h1>
   <div class="quarto-categories">
     <div class="quarto-category">first steps</div>
     <div class="quarto-category">from scratch</div>
@@ -524,7 +524,7 @@ F(x) = \sum_{t=1}^{T} \alpha_t \, h_t(x), \qquad \hat{y} = \operatorname{sign} F
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>prediction <span class="op">=</span> np.where(score <span class="op">&gt;</span> <span class="dv">0</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Now the data. The data has 200 patients, six features (age, sex, blood pressure, cholesterol, sodium <code>Na</code>, potassium <code>K</code>) and a 0/1 target <code>Drug</code>. Text columns are one-hot encoded.</p>
-<div id="7275a862" class="cell" data-execution_count="1">
+<div id="276e1b83" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
@@ -553,7 +553,7 @@ largest  Na/K in class 0: 14.642</code></pre>
 </div>
 </div>
 <p>This is a small synthetic teaching dataset in which the class is 1 exactly when <code>Na / K</code> is above about 15, so a high accuracy here is not a hard-won result.</p>
-<div id="8ef33c4c" class="cell" data-execution_count="2">
+<div id="feca23df" class="cell" data-execution_count="2">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>y_signed <span class="op">=</span> np.where(y_train <span class="op">==</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>)</span>
@@ -584,7 +584,7 @@ weight on the wrong rows after the update: 0.5000</code></pre>
 </div>
 </div>
 <p>The 18 wrong rows went from 0.00625 to 0.02778 each and now hold 0.5000 of the weight, as derived. The chart shows why this stump cannot do better: the border between the classes is a diagonal, and a stump can only cut parallel to an axis.</p>
-<div id="0ad79a45" class="cell" data-execution_count="3">
+<div id="2091f9aa" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>i_na, i_k <span class="op">=</span> names.index(<span class="st">"Na"</span>), names.index(<span class="st">"K"</span>)</span>
@@ -615,7 +615,7 @@ weight on the wrong rows after the update: 0.5000</code></pre>
 </div>
 </div>
 <p>The full model repeats that round 50 times:</p>
-<div id="9644c69a" class="cell" data-execution_count="4">
+<div id="565f271c" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> AdaBoostClassifier(n_estimators<span class="op">=</span><span class="dv">50</span>).fit(X_train, y_train)</span>
@@ -638,7 +638,7 @@ test accuracy after 1, 10, 50 rounds: 0.875, 0.925, 0.950
 weighted error of stump 1: 0.113, of stump 50: 0.320</code></pre>
 </div>
 </div>
-<div id="5823f4f4" class="cell" data-execution_count="5">
+<div id="6da6eb24" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>t <span class="op">=</span> np.arange(<span class="dv">1</span>, <span class="bu">len</span>(train_err) <span class="op">+</span> <span class="dv">1</span>)</span>
@@ -667,7 +667,7 @@ weighted error of stump 1: 0.113, of stump 50: 0.320</code></pre>
 </div>
 </div>
 <p>To see what the vote looks like, I fit the model on <code>Na</code> and <code>K</code> only and colour the plane by the predicted class. One stump is one straight cut. Many stumps voted together build a staircase along the diagonal.</p>
-<div id="f9defcda" class="cell" data-execution_count="6">
+<div id="52c60148" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>two <span class="op">=</span> AdaBoostClassifier(n_estimators<span class="op">=</span><span class="dv">200</span>).fit(X_train[:, [i_k, i_na]], y_train)</span>
@@ -703,7 +703,7 @@ weighted error of stump 1: 0.113, of stump 50: 0.320</code></pre>
 <section id="check-against-scikit-learn" class="level2">
 <h2 class="anchored" data-anchor-id="check-against-scikit-learn">Check against scikit-learn</h2>
 <p>Two things differ between the formulas above and scikit-learn. Its depth-1 tree picks the split by Gini impurity, so I added <code>criterion="gini"</code>. And it uses <span class="math inline">\(\alpha_t = \ln \frac{1 - \varepsilon_t}{\varepsilon_t}\)</span> and multiplies only the wrong rows by <span class="math inline">\(e^{\alpha_t}\)</span>. After normalising the weights are the same.</p>
-<div id="33ddab5c" class="cell" data-execution_count="7">
+<div id="2f2bafc1" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> AdaBoostClassifier <span class="im">as</span> SkAdaBoost</span>
@@ -735,7 +735,7 @@ test accuracy  mine (error): 0.950   mine (gini): 0.950   scikit-learn: 0.950</c
 <h2 class="anchored" data-anchor-id="what-you-only-learn-by-writing-it-yourself">What you only learn by writing it yourself</h2>
 <p><strong>The learners get worse and the ensemble gets better.</strong> The first stump has a weighted error of 0.113, the fiftieth 0.320. Each one is trained on weights that concentrate on the hard rows, so it is closer to a coin. The training error of the ensemble is still 0 from round 16 on.</p>
 <p><strong>The formula for alpha has two edges, and real data reaches them.</strong> If I add <code>Na / K</code> as a feature, one stump separates the training set perfectly:</p>
-<div id="d975f532" class="cell" data-execution_count="8">
+<div id="bffe0145" class="cell" data-execution_count="8">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>with_ratio <span class="op">=</span> <span class="kw">lambda</span> A: np.column_stack([A, A[:, i_na] <span class="op">/</span> A[:, i_k]])</span>
