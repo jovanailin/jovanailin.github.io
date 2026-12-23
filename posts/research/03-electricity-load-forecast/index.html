@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="dcterms.date" content="2026-12-07">
-<meta name="description" content="Five years of Serbia’s electricity consumption as a time series: what kind of series it is, why the stationarity tests shrug, and which model family forecasts it best. Calendar regression with ARIMA errors matches the system operator one day ahead, and a week ahead the weather decides.">
+<meta name="description" content="Forecasting Electricity Consumption in Serbia Using Time Series">
 
 <title>Electricity load forecasting with ARIMA and GARCH – Jovana Ilin</title>
 <style>
@@ -122,7 +122,7 @@ window.Quarto = {
 
 <link rel="stylesheet" href="../../../styles.css">
 <meta property="og:title" content="Electricity load forecasting with ARIMA and GARCH – Jovana Ilin">
-<meta property="og:description" content="Five years of Serbia’s electricity consumption as a time series: what kind of series it is, why the stationarity tests shrug, and which model family forecasts it best. Calendar regression with ARIMA errors matches the system operator one day ahead, and a week ahead the weather decides.">
+<meta property="og:description" content="Forecasting Electricity Consumption in Serbia Using Time Series">
 <meta property="og:image" content="https://jovanailin.com/posts/research/03-electricity-load-forecast/thumbnail.png">
 <meta property="og:site_name" content="Jovana Ilin">
 <meta property="og:image:height" content="420">
@@ -366,7 +366,7 @@ window.Quarto = {
   <li><a href="#where-it-fails" id="toc-where-it-fails" class="nav-link" data-scroll-target="#where-it-fails">Where it fails</a></li>
   </ul></li>
   <li><a href="#how-sure-is-the-forecast" id="toc-how-sure-is-the-forecast" class="nav-link" data-scroll-target="#how-sure-is-the-forecast">How sure is the forecast?</a></li>
-  <li><a href="#what-i-would-tell-a-student-starting-a-project-like-this" id="toc-what-i-would-tell-a-student-starting-a-project-like-this" class="nav-link" data-scroll-target="#what-i-would-tell-a-student-starting-a-project-like-this">What I would tell a student starting a project like this</a></li>
+  <li><a href="#what-we-would-tell-a-student-starting-a-project-like-this" id="toc-what-we-would-tell-a-student-starting-a-project-like-this" class="nav-link" data-scroll-target="#what-we-would-tell-a-student-starting-a-project-like-this">What we would tell a student starting a project like this</a></li>
   <li><a href="#the-code" id="toc-the-code" class="nav-link" data-scroll-target="#the-code">The code</a></li>
   </ul>
 </nav>
@@ -389,7 +389,7 @@ window.Quarto = {
 
 <div>
   <div class="description">
-    Five years of Serbia’s electricity consumption as a time series: what kind of series it is, why the stationarity tests shrug, and which model family forecasts it best. Calendar regression with ARIMA errors matches the system operator one day ahead, and a week ahead the weather decides.
+    Forecasting Electricity Consumption in Serbia Using Time Series
   </div>
 </div>
 
@@ -412,18 +412,18 @@ window.Quarto = {
 </header>
 
 
-<p>Every country’s power system needs to know, a day ahead, how much electricity people will use. Too little planned generation means expensive imports. Too much means paying plants to stand by.</p>
-<p>Sonja Rabrenović, Boris Jovanović and I took the public record of Serbia’s electricity consumption and asked three questions:</p>
+<p>Every country’s power system needs to know, a day ahead, how much electricity people will use. Since the power grid has to balance supply and demand in real time, accurate forecasting is critical. Predict too little, and you face brownouts or costly last-minute power purchases; predict too much, and you waste fuel, money, and generated energy.</p>
+<p>Sonja Rabrenović, Borivoje Jovanović and I took the public record of Serbia’s electricity consumption and asked three questions:</p>
 <ol type="1">
 <li>What kind of series is it?</li>
 <li>Is it stationary, and if not, what makes it so?</li>
 <li>Which family of models forecasts it best, from one day to one week ahead?</li>
 </ol>
-<p>The models are the classical ones: AR, MA, ARIMA, seasonal ARIMA, exponential smoothing, regression with ARMA errors, and ARCH and GARCH for the variance. I wrote them from scratch with NumPy and checked them against <code>statsmodels</code> and <code>arch</code>. Gradient boosting is there as a machine-learning comparison. The code is in <a href="https://github.com/jovanailin/electricity-load-time-series">this repository</a>, and <a href="../../../posts/research/06-arima-from-scratch/index.html">a separate post</a> shows how ARIMA is written.</p>
+<p>The models are the classical ones: AR, MA, ARIMA, seasonal ARIMA, exponential smoothing, regression with ARMA errors, and ARCH and GARCH for the variance. We wrote them from scratch with NumPy and checked them against <code>statsmodels</code> and <code>arch</code>. Gradient boosting is there as a machine-learning comparison. The code is in <a href="https://github.com/jovanailin/electricity-load-time-series">this repository</a>, and <a href="../../../posts/research/06-arima-from-scratch/index.html">a separate post</a> shows how ARIMA is written.</p>
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
-<p>The load comes from <a href="https://doi.org/10.25832/time_series/2020-10-06">Open Power System Data</a>, which republishes what transmission system operators report to the ENTSO-E Transparency Platform. For Serbia there are two hourly columns in megawatts: the actual load, and the day-ahead forecast of the system operator itself. The second column is a gift. It means my models can be compared with the forecast of the people who do this for a living.</p>
-<p>I use 1 April 2015 to 30 September 2020: 48,239 hours. Fifteen of them were missing and are interpolated. The models work with the daily mean, 2,009 days. I added the daily mean temperature of Belgrade, Novi Sad and Niš from <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
+<p>The load comes from <a href="https://doi.org/10.25832/time_series/2020-10-06">Open Power System Data</a>, which republishes what transmission system operators report to the ENTSO-E Transparency Platform. For Serbia there are two hourly columns in megawatts: the actual load, and the day-ahead forecast of the system operator itself. It means our models can be compared with the platform’s official forecast.</p>
+<p>Data spans from 1 April 2015 to 30 September 2020 which is 48,239 hours in total. Fifteen hours are missing and are interpolated. The models work with the daily mean, 2,009 days. We added the daily mean temperature of Belgrade, Novi Sad and Niš from <a href="https://open-meteo.com/">Open-Meteo</a>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="series.png" class="img-fluid figure-img" alt="Two line charts over five and a half years. The load peaks every winter near 6,000 MW and bottoms every summer near 3,800 MW. Temperature is its mirror image."></p>
@@ -432,17 +432,16 @@ window.Quarto = {
 </div>
 <section id="two-errors-in-the-source" class="level3">
 <h3 class="anchored" data-anchor-id="two-errors-in-the-source">Two errors in the source</h3>
-<p>Before any model, I looked at the hourly data, and two things were wrong.</p>
+<p>Before any model, we looked at the hourly data, and two things were wrong.</p>
 <p><strong>A doubled hour.</strong> On the last Sunday of October the clocks go back, and the hour from 2 to 3 at night happens twice. In 2015, 2016, 2017 and 2018 both of those hours show about 7,500 MW, next to 3,700 MW before and after. The sum of the two hours was written into each of them.</p>
-<p><strong>Shifted days.</strong> The load normally falls by about 300 MW between 23:00 and midnight. On eight midnights it jumps by 640 to 970 MW more than that. They come in four pairs, one jump down and one back up: a single day in May 2015, nine days in December 2018, one day in February 2020 and one in March 2020. Real consumption does not step at midnight and step back at another midnight. Between the two jumps the reported total is off by a constant.</p>
+<p><strong>Shifted days.</strong> Between 23:00 and midnight the load usually falls by about 300 MW. On eight nights it changes by an extra 640 to 970 MW instead, two to three times the usual change. These jumps come in pairs: the load drops at one midnight and comes back up by about the same amount at a later one. In between, the whole curve is lower by that fixed amount. Real consumption does not behave like that, so this is an error in the data.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="cleaning.png" class="img-fluid figure-img" alt="Two line charts. On the left a single spike to 7,500 MW in the night, removed in the corrected line. On the right the source line drops by about 850 MW for nine days while the corrected line follows the operator's forecast."></p>
-<figcaption>Left: the repeated hour in October 2016. Right: nine shifted days in December 2018, with the operator’s forecast as a witness.</figcaption>
+<figcaption>Left: the repeated hour in October 2016. Right: nine shifted days in December 2018, with the operator’s forecast.</figcaption>
 </figure>
 </div>
-<p>I halved the doubled hours and moved each shifted block by the mean size of its two jumps. Neither rule looks at the operator’s forecast, so that forecast can check them. On the 16 corrected days the source differs from the operator’s forecast by 13.4% on average. The corrected values differ by 2.0%, which is the operator’s normal error.</p>
-<p>Had I skipped this step, nine days in the middle of my test period would have been 15% too low, and every model would have been punished for forecasting them correctly.</p>
+<p>We halved the doubled hours and moved each shifted block by the mean size of its two jumps. On the 16 corrected days the source differs from the operator’s forecast by 13.4% on average. The corrected values differ by 2.0%, which is the operator’s normal error. Had we skipped this step, nine days in the middle of our test period would have been 15% too low, and every model would have been punished for forecasting them correctly.</p>
 </section>
 </section>
 <section id="what-kind-of-series-is-it" class="level2">
@@ -460,16 +459,16 @@ window.Quarto = {
 <li><strong>Holidays.</strong> A public holiday on a weekday lowers the load by about 8%.</li>
 </ul>
 <p>The right panel explains the yearly cycle. Below about 16 °C, every degree of cold adds 114 MW, because many homes in Serbia heat with electricity. Above about 20 °C, every degree of heat adds 16 MW for cooling. In between, the load does not care about the weather. Temperature, the weekday and holidays together explain 92% of the variance of the daily load.</p>
-<p>When I split the series into components, the yearly one carries 89% of the variance, the weekly one 2.6% and the remainder 7%.</p>
+<p>When we split the series into components, the yearly one carries 89% of the variance, the weekly one 2.6% and the remainder 7%.</p>
 </section>
 <section id="is-it-stationary" class="level2">
 <h2 class="anchored" data-anchor-id="is-it-stationary">Is it stationary?</h2>
 <p>A series is stationary when its mean, its variance and its autocorrelations do not change over time. AR and MA models assume it. The autocorrelation function,</p>
 <p><span class="math display">\[\hat\rho_k = \frac{\sum_{t=k+1}^{T} (y_t - \bar y)(y_{t-k} - \bar y)}{\sum_{t=1}^{T} (y_t - \bar y)^2},\]</span></p>
 <p>says no at first sight: it is 0.97 at lag 1 and still 0.87 two weeks back.</p>
-<p>The formal tests were a surprise. I used two with opposite null hypotheses:</p>
+<p>The formal tests:</p>
 <ul>
-<li><strong>ADF.</strong> <span class="math inline">\(H_0\)</span>: the series has a unit root (it wanders like a random walk). The statistic is the <span class="math inline">\(t\)</span>-ratio of <span class="math inline">\(\gamma\)</span> in <span class="math inline">\(\Delta y_t = \gamma y_{t-1} + \sum_{i} \delta_i \Delta y_{t-i} + c + e_t\)</span>.</li>
+<li><strong>ADF.</strong> <span class="math inline">\(H_0\)</span>: the series has a unit root (it wanders like a random walk).</li>
 <li><strong>KPSS.</strong> <span class="math inline">\(H_0\)</span>: the series is stationary around a constant level.</li>
 </ul>
 <table class="caption-top table">
@@ -507,7 +506,7 @@ window.Quarto = {
 </tbody>
 </table>
 <p>For the load, <strong>neither test rejects</strong>. ADF cannot rule out a unit root. KPSS cannot rule out stationarity. Read together, the series is both.</p>
-<p>The explanation is that the tests answer a question this series does not pose. They are built to tell a random walk from a series that returns to one fixed mean. The load does neither. Its mean follows a fixed path through the year. To check that this alone can confuse the tests, I simulated 200 series of the same length: a cosine with a period of one year plus stationary noise, with no unit root anywhere. ADF rejected the unit root in none of them, and KPSS rejected stationarity in none.</p>
+<p>The explanation is that the tests answer a question this series does not pose. They are built to tell a random walk from a series that returns to one fixed mean. The load does neither. Its mean follows a fixed path through the year. To check that this alone can confuse the tests, we simulated 200 series of the same length: a cosine with a period of one year plus stationary noise, with no unit root anywhere. ADF rejected the unit root in none of them, and KPSS rejected stationarity in none.</p>
 <p>So the honest answer is: <strong>not stationary, because the mean depends on the time of the year and on the weekday</strong>. The tests on the level do not show it. The autocorrelations and the temperature chart do.</p>
 <section id="making-it-stationary" class="level3">
 <h3 class="anchored" data-anchor-id="making-it-stationary">Making it stationary</h3>
@@ -523,17 +522,17 @@ window.Quarto = {
 <li>A <em>seasonal difference</em>, <span class="math inline">\(y_t - y_{t-7}\)</span> on top of the first one. The spikes at 14 and 21 vanish, but lag 7 turns to -0.52 and the standard deviation does not fall at all.</li>
 <li><em>Subtracting the mean change of each weekday</em>. The standard deviation falls to 121 MW and nothing is left at lag 7.</li>
 </ul>
-<p>The -0.52 has a simple reading. If the daily changes are a fixed weekly pattern plus noise, <span class="math inline">\(d_t = s_t + e_t\)</span>, then <span class="math inline">\(d_t - d_{t-7} = e_t - e_{t-7}\)</span>: the pattern is gone, the noise is doubled, and the autocorrelation at lag 7 is exactly -0.5. The weekly pattern of the load is close to fixed. Describing it with a few numbers is cheaper than differencing it away.</p>
-<p><strong>A log transformation</strong> is the usual remedy when the spread grows with the level, and here it does (the monthly standard deviation correlates with the monthly mean at 0.50). But on the validation year the same model made the same error on both scales, so I stayed in megawatts.</p>
+<p>We can interpret -0.52 as follows: If the daily changes are a fixed weekly pattern plus noise, <span class="math inline">\(d_t = s_t + e_t\)</span>, then <span class="math inline">\(d_t - d_{t-7} = e_t - e_{t-7}\)</span>. This means the pattern is gone, the noise is doubled, and the autocorrelation at lag 7 is exactly -0.5.</p>
+<p><strong>A log transformation</strong> is the usual remedy when the spread grows with the level, and here it does (the monthly standard deviation correlates with the monthly mean at 0.50). But on the validation year the same model made the same error on both scales, so we stayed in megawatts.</p>
 </section>
 </section>
 <section id="the-models" class="level2">
 <h2 class="anchored" data-anchor-id="the-models">The models</h2>
-<p><strong>Baselines.</strong> The <em>naive</em> forecast repeats yesterday. The <em>seasonal naive</em> forecast repeats the same weekday of last week. A model that cannot beat both is not worth having.</p>
+<p><strong>Baselines.</strong> For our baselines, we’ll use a naive forecast—which simply repeats yesterday’s value—and a seasonal naive forecast, which repeats the value from the same day last week. Our model has to beat both of these benchmarks; otherwise, the added complexity simply isn’t justified.</p>
 <p><strong>ARIMA.</strong> With the backshift operator <span class="math inline">\(B y_t = y_{t-1}\)</span> and white noise <span class="math inline">\(a_t\)</span>, the seasonal ARIMA<span class="math inline">\((p,d,q)(P,D,Q)_7\)</span> model is</p>
 <p><span class="math display">\[\phi(B)\,\Phi(B^7)\,(1 - B)^d (1 - B^7)^D\, y_t = \theta(B)\,\Theta(B^7)\, a_t\]</span></p>
-<p>AR, MA and ARMA are the special cases without differences. I estimate them by minimising the sum of squared one-step errors.</p>
-<p><strong>Regression with ARMA errors.</strong> This is the second route from the last section, written as a model:</p>
+<p>AR, MA and ARMA are the special cases without differences. We estimate them by minimising the sum of squared one-step errors.</p>
+<p><strong>Regression with ARMA errors:</strong></p>
 <p><span class="math display">\[y_t = x_t^\top \beta + n_t, \qquad \phi(B)\,(1 - B)\, n_t = \theta(B)\, a_t\]</span></p>
 <p>The regressors <span class="math inline">\(x_t\)</span> are six weekday indicators, a holiday indicator and one for the day after a holiday. A second version adds heating degrees <span class="math inline">\(\max(16 - T_t, 0)\)</span> and cooling degrees <span class="math inline">\(\max(T_t - 20, 0)\)</span>, for the day and the day before.</p>
 <p><strong>Exponential smoothing.</strong> A level <span class="math inline">\(l_t\)</span> and seven weekday states <span class="math inline">\(s_t\)</span>, each corrected by a share of the last error <span class="math inline">\(e_t\)</span>: <span class="math inline">\(l_t = l_{t-1} + \alpha e_t\)</span> and <span class="math inline">\(s_t = s_{t-7} + \gamma e_t\)</span>.</p>
@@ -544,8 +543,8 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="a-fair-comparison">A fair comparison</h2>
 <p>Three rules.</p>
 <p><strong>Rolling origin.</strong> From every day of the test period, each model sees the data up to that day and forecasts the next seven. Then the origin moves one day forward. Coefficients are re-estimated every 28 days. This gives 725 forecasts per model and horizon, each made without knowing the future.</p>
-<p><strong>Three periods.</strong> The first two and a half years are for training. The year from October 2017 is for validation: I chose the model orders and the temperature thresholds there. The last two years, October 2018 to September 2020, are the test. I ran it once.</p>
-<p><strong>No future temperature.</strong> The calendar of next Tuesday is known today. Its temperature is not. A model that is handed the actual temperature of the day it forecasts is cheating, and many published comparisons do exactly that. I ran the temperature model both ways: with the last observed temperature carried forward, which is honest, and with the actual temperature of the target day, which shows what a perfect weather forecast would be worth.</p>
+<p><strong>Three periods.</strong> The first two and a half years are for training. The year from October 2017 is for validation: we chose the model orders and the temperature thresholds there. The last two years, October 2018 to September 2020, are the test. We ran it once.</p>
+<p><strong>No future temperature.</strong> The calendar of next Tuesday is known today. Its temperature is not. A model that is handed the actual temperature of the day it forecasts is cheating, and many published comparisons do exactly that. We ran the temperature model both ways: with the last observed temperature carried forward, which is honest, and with the actual temperature of the target day, which shows what a perfect weather forecast would be worth.</p>
 <p>The error measure is the MAPE, the mean of <span class="math inline">\(|y_t - \hat y_t| / y_t\)</span> in percent.</p>
 </section>
 <section id="results" class="level2">
@@ -640,7 +639,7 @@ window.Quarto = {
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><img src="mape_by_horizon.png" class="img-fluid figure-img" alt="Line chart of MAPE against days ahead for seven models. All models without future temperature rise from about 2% at one day to about 4.5 to 5% at seven days. The model with observed temperature stays near 2%."></p>
-<figcaption>Error by horizon. The cross is the system operator’s day-ahead forecast.</figcaption>
+<figcaption>Error by horizon.</figcaption>
 </figure>
 </div>
 <p><strong>One day ahead</strong>, the order is clear.</p>
@@ -650,14 +649,14 @@ window.Quarto = {
 <li>Seasonal ARIMA does better with two coefficients: 1.94%.</li>
 <li>The calendar regression with ARIMA errors is the best model that uses only the past and the calendar: 1.81%. The difference from seasonal ARIMA is significant (Diebold-Mariano test, <span class="math inline">\(p = 0.0009\)</span>).</li>
 <li>Gradient boosting with the same information lands in the same place, 1.84% (<span class="math inline">\(p = 0.11\)</span>).</li>
-<li>The system operator is at 1.77%. The difference from my regression is noise (<span class="math inline">\(p = 0.63\)</span>).</li>
+<li>The system operator is at 1.77%. The difference from our regression is noise (<span class="math inline">\(p = 0.63\)</span>).</li>
 </ul>
-<p>I did not expect a ten-coefficient model to tie with the operator. But look at what it is made of: weekdays, holidays and yesterday’s load. That is most of what there is to know one day ahead.</p>
+<p>We did not expect a ten-coefficient model to tie with the operator. But look at what it is made of: weekdays, holidays and yesterday’s load. That is most of what there is to know one day ahead.</p>
 <p><strong>A week ahead</strong>, every model without future temperature is between 4.5% and 5.1%. None beats “same day last week”. At that distance the level of the load is decided by the weather of that week, and no model of the past knows it. With the actual temperature the error stays at 2.2%.</p>
 <section id="what-the-weather-is-worth" class="level3">
 <h3 class="anchored" data-anchor-id="what-the-weather-is-worth">What the weather is worth</h3>
 <p>The last three rows of the table are the same model with three amounts of weather information. Without temperature: 1.81%. With yesterday’s temperature assumed for tomorrow: 1.66%. With tomorrow’s actual temperature: 1.25%.</p>
-<p>A real weather forecast sits between the last two. So the honest summary is that weather could take my one-day error from 1.8% to somewhere between 1.3% and 1.7%. The operator has weather forecasts and is at 1.77%, which suggests that the published operator forecast is not the best that can be done with them.</p>
+<p>A real weather forecast sits between the last two. So the honest summary is that weather could take our one-day error from 1.8% to somewhere between 1.3% and 1.7%. The operator has weather forecasts and is at 1.77%, which suggests that the published operator forecast is not the best that can be done with them.</p>
 <p>The coefficients of the temperature model are easy to read. A Sunday is 243 MW below a Monday. A public holiday is 302 MW below a normal day, and the day after is still 107 MW low. One degree of cold adds 35 MW on the same day and 23 MW on the next: buildings take more than a day to cool down.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -684,8 +683,8 @@ window.Quarto = {
 <figcaption>Left: the autocorrelation of the squared errors. Right: their standard deviation by month.</figcaption>
 </figure>
 </div>
-<p>Engle’s test for ARCH effects rejects a constant variance clearly (<span class="math inline">\(p = 5 \times 10^{-8}\)</span>). My GARCH(1,1), fitted by maximum likelihood, gives <span class="math inline">\(\alpha = 0.27\)</span> and <span class="math inline">\(\beta = 0.56\)</span>, the same as the <code>arch</code> package to three decimals. A shock to the variance has a half-life of 3.7 days.</p>
-<p>But a variance that is high all winter also makes squared errors correlate, with no GARCH involved. So I divided each error by the standard deviation of its calendar month and fitted again. The persistence <span class="math inline">\(\alpha + \beta\)</span> fell from 0.83 to 0.52, and the half-life from 3.7 days to one. Most of what GARCH had found was the season.</p>
+<p>Engle’s test for ARCH effects rejects a constant variance clearly (<span class="math inline">\(p = 5 \times 10^{-8}\)</span>). Our GARCH(1,1), fitted by maximum likelihood, gives <span class="math inline">\(\alpha = 0.27\)</span> and <span class="math inline">\(\beta = 0.56\)</span>, the same as the <code>arch</code> package to three decimals. A shock to the variance has a half-life of 3.7 days.</p>
+<p>But a variance that is high all winter also makes squared errors correlate, with no GARCH involved. So we divided each error by the standard deviation of its calendar month and fitted again. The persistence <span class="math inline">\(\alpha + \beta\)</span> fell from 0.83 to 0.52, and the half-life from 3.7 days to one. Most of what GARCH had found was the season.</p>
 <p>Then the test that matters: which variance model gives better intervals on days it has not seen?</p>
 <table class="caption-top table">
 <caption>One-day-ahead intervals over the test period. Winter is November to March. The interval score is the width of the interval plus a penalty for every miss, so lower is better.</caption>
@@ -745,14 +744,14 @@ window.Quarto = {
 </div>
 <p>A strongly significant test, a model that fits, and no gain out of sample. The significant effect was real, but the simple explanation, the season, had already used it up.</p>
 </section>
-<section id="what-i-would-tell-a-student-starting-a-project-like-this" class="level2">
-<h2 class="anchored" data-anchor-id="what-i-would-tell-a-student-starting-a-project-like-this">What I would tell a student starting a project like this</h2>
+<section id="what-we-would-tell-a-student-starting-a-project-like-this" class="level2">
+<h2 class="anchored" data-anchor-id="what-we-would-tell-a-student-starting-a-project-like-this">What we would tell a student starting a project like this</h2>
 <ol type="1">
 <li><strong>Look at the raw data at the finest resolution you have.</strong> Both errors in the source were invisible in the daily series and obvious in the hourly one.</li>
 <li><strong>Do not let a unit-root test decide.</strong> ADF and KPSS both failed to reject on a series that is plainly not stationary. Plot the autocorrelations and think about where the pattern comes from.</li>
 <li><strong>Ask whether a season is fixed before you difference it.</strong> An autocorrelation near -0.5 at the seasonal lag after differencing, or a seasonal MA coefficient near -1, means it was. Then a few fixed effects do better.</li>
-<li><strong>Decide what the model is allowed to know.</strong> With the actual temperature my error is 1.25%. Without it, 1.81%. Both numbers are correct, and only one is a forecast.</li>
-<li><strong>Keep a naive baseline at every horizon.</strong> At seven days none of my models without weather beat “same day last week”. Without the baseline I would not have noticed.</li>
+<li><strong>Decide what the model is allowed to know.</strong> With the actual temperature our error is 1.25%. Without it, 1.81%. Both numbers are correct, and only one is a forecast.</li>
+<li><strong>Keep a naive baseline at every horizon.</strong> At seven days none of our models without weather beat “same day last week”. Without the baseline we would not have noticed.</li>
 <li><strong>Judge a variance model by its intervals, not by its test.</strong> The ARCH test was significant, and twelve monthly standard deviations still beat GARCH.</li>
 </ol>
 </section>
